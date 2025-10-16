@@ -1,9 +1,6 @@
 package com.github.maximtereshchenko.aster;
 
-import com.github.maximtereshchenko.aster.api.CommandRejected;
-import com.github.maximtereshchenko.aster.api.SessionStarted;
-import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
-import com.github.maximtereshchenko.aster.api.TurnStarted;
+import com.github.maximtereshchenko.aster.api.*;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,16 +14,14 @@ final class AsterModuleTests {
     class SubmitReadinessCommandTests {
 
         @Test
-        void givenSinglePlayerReady_whenSubmitReadinessCommand_thenSessionNotStarted(
-            Session session
-        ) {
+        void givenSinglePlayerReady_thenSessionNotStarted(Session session) {
             session.firstPlayer().submitReadiness();
             assertThat(session.firstPlayer().events()).isEmpty();
             assertThat(session.secondPlayer().events()).isEmpty();
         }
 
         @Test
-        void givenBothPlayersReady_whenSubmitReadinessCommand_thenSessionStarted(Session session) {
+        void givenBothPlayersReady_thenSessionStarted(Session session) {
             session.firstPlayer().submitReadiness();
             session.secondPlayer().submitReadiness();
             assertThat(session.firstPlayer().events())
@@ -50,9 +45,7 @@ final class AsterModuleTests {
         }
 
         @Test
-        void givenSessionStarted_whenSubmitReadinessCommand_thenFailedCommandResponse(
-            Session session
-        ) {
+        void givenSessionStarted_thenFailedCommandResponse(Session session) {
             session.firstPlayer().submitReadiness();
             session.secondPlayer().submitReadiness();
             session.secondPlayer().submitReadiness();
@@ -78,6 +71,59 @@ final class AsterModuleTests {
                         session.secondPlayer().id(),
                         new SubmitReadinessCommand(session.id(), session.secondPlayer().id()),
                         "Session is started"
+                    )
+                );
+        }
+    }
+
+    @Nested
+    class MarkTileCommandTests {
+
+        @Test
+        void givenPlayerTurn_thenTileMarked(Session session) {
+            session.firstPlayer().submitReadiness();
+            session.secondPlayer().submitReadiness();
+            session.firstPlayer().markTile(0, 0);
+            assertThat(session.firstPlayer().events())
+                .containsExactly(
+                    new SessionStarted(session.id(), session.firstPlayer().id()),
+                    new TurnStarted(
+                        session.id(),
+                        session.firstPlayer().id(),
+                        session.firstPlayer().id()
+                    ),
+                    new TileMarked(
+                        session.id(),
+                        session.firstPlayer().id(),
+                        session.firstPlayer().id(),
+                        0,
+                        0
+                    ),
+                    new TurnStarted(
+                        session.id(),
+                        session.firstPlayer().id(),
+                        session.secondPlayer().id()
+                    )
+                );
+            assertThat(session.secondPlayer().events())
+                .containsExactly(
+                    new SessionStarted(session.id(), session.secondPlayer().id()),
+                    new TurnStarted(
+                        session.id(),
+                        session.secondPlayer().id(),
+                        session.firstPlayer().id()
+                    ),
+                    new TileMarked(
+                        session.id(),
+                        session.secondPlayer().id(),
+                        session.firstPlayer().id(),
+                        0,
+                        0
+                    ),
+                    new TurnStarted(
+                        session.id(),
+                        session.secondPlayer().id(),
+                        session.secondPlayer().id()
                     )
                 );
         }

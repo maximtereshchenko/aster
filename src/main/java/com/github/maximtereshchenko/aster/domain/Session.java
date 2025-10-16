@@ -2,6 +2,7 @@ package com.github.maximtereshchenko.aster.domain;
 
 import com.github.maximtereshchenko.aster.api.AsterCommand;
 import com.github.maximtereshchenko.aster.api.AsterEvent;
+import com.github.maximtereshchenko.aster.api.MarkTileCommand;
 import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
 
 import java.util.LinkedHashSet;
@@ -33,8 +34,10 @@ final class Session {
     }
 
     private Transition transition(AsterCommand asterCommand) {
+        var current = sessionState.get();
         return switch (asterCommand) {
-            case SubmitReadinessCommand command -> sessionState.get().transition(command);
+            case SubmitReadinessCommand command -> current.transition(command);
+            case MarkTileCommand command -> current.transition(command);
         };
     }
 }

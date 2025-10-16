@@ -2,6 +2,7 @@ package com.github.maximtereshchenko.aster;
 
 import com.github.maximtereshchenko.aster.api.AsterEvent;
 import com.github.maximtereshchenko.aster.api.AsterModule;
+import com.github.maximtereshchenko.aster.api.MarkTileCommand;
 import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
 
 import java.util.ArrayList;
@@ -38,5 +39,9 @@ final class Player {
 
     void submitReadiness() {
         module.execute(new SubmitReadinessCommand(sessionId, id));
+    }
+
+    void markTile(int row, int column) {
+        module.execute(new MarkTileCommand(sessionId, id, row, column));
     }
 }

@@ -1,5 +1,6 @@
 package com.github.maximtereshchenko.aster.domain;
 
+import com.github.maximtereshchenko.aster.api.MarkTileCommand;
 import com.github.maximtereshchenko.aster.api.SessionStarted;
 import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
 import com.github.maximtereshchenko.aster.api.TurnStarted;
@@ -34,16 +35,22 @@ final class Initializing implements SessionState {
         if (!copy.containsAll(playerIds)) {
             return new Success(new Initializing(sessionId, playerIds, copy));
         }
+        var activePlayerId = playerIds.getFirst();
         return new Success(
-            new Running(sessionId, playerIds),
+            new Running(sessionId, playerIds, activePlayerId),
             playerIds.stream()
                 .flatMap(receiverId ->
                              Stream.of(
                                  new SessionStarted(sessionId, receiverId),
-                                 new TurnStarted(sessionId, receiverId, playerIds.getFirst())
+                                 new TurnStarted(sessionId, receiverId, activePlayerId)
                              )
                 )
                 .collect(Collectors.toCollection(LinkedHashSet::new))
         );
+    }
+
+    @Override
+    public Transition transition(MarkTileCommand command) {
+        throw new UnsupportedOperationException(); //TODO
     }
 }
