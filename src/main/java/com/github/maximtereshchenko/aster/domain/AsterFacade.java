@@ -19,7 +19,10 @@ public final class AsterFacade implements AsterModule {
     public void createSession(UUID sessionId, UUID firstPlayerId, UUID secondPlayerId) {
         sessions.put(
             sessionId,
-            new Session(new LinkedHashSet<>(List.of(firstPlayerId, secondPlayerId)))
+            new Session(
+                new LinkedHashSet<>(List.of(firstPlayerId, secondPlayerId)),
+                () -> sessions.remove(secondPlayerId)
+            )
         );
     }
 

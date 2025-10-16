@@ -28,10 +28,10 @@ final class Initializing implements SessionState {
         var copy = new HashSet<>(ready);
         copy.add(command.playerId());
         if (!copy.containsAll(playerIds)) {
-            return new Transition(new Initializing(playerIds, copy));
+            return new Continue(new Initializing(playerIds, copy));
         }
         var activePlayerId = playerIds.getFirst();
-        return new Transition(
+        return new Continue(
             new Running(playerIds, activePlayerId),
             playerIds.stream()
                 .flatMap(receiverId ->
@@ -46,7 +46,7 @@ final class Initializing implements SessionState {
 
     @Override
     public Transition transition(MarkTileCommand command) {
-        return new Transition(
+        return new Continue(
             this,
             new CommandRejected(
                 command.sessionId(),
