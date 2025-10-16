@@ -1,9 +1,6 @@
 package com.github.maximtereshchenko.aster.domain;
 
-import com.github.maximtereshchenko.aster.api.MarkTileCommand;
-import com.github.maximtereshchenko.aster.api.SessionStarted;
-import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
-import com.github.maximtereshchenko.aster.api.TurnStarted;
+import com.github.maximtereshchenko.aster.api.*;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -49,6 +46,14 @@ final class Initializing implements SessionState {
 
     @Override
     public Transition transition(MarkTileCommand command) {
-        throw new UnsupportedOperationException(); //TODO
+        return new Transition(
+            this,
+            new CommandRejected(
+                command.sessionId(),
+                command.playerId(),
+                command,
+                "Session is not started"
+            )
+        );
     }
 }

@@ -129,6 +129,21 @@ final class AsterModuleTests {
         }
 
         @Test
+        void givenSessionNotStarted_thenCommandRejected(Session session) {
+            session.firstPlayer().markTile(0, 0);
+            assertThat(session.firstPlayer().events())
+                .containsExactly(
+                    new CommandRejected(
+                        session.id(),
+                        session.firstPlayer().id(),
+                        new MarkTileCommand(session.id(), session.firstPlayer().id(), 0, 0),
+                        "Session is not started"
+                    )
+                );
+            assertThat(session.secondPlayer().events()).isEmpty();
+        }
+
+        @Test
         void givenAnotherPlayerTurn_thenCommandRejected(Session session) {
             session.firstPlayer().submitReadiness();
             session.secondPlayer().submitReadiness();
