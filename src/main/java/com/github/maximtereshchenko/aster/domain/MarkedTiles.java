@@ -4,8 +4,12 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 final class MarkedTiles {
 
@@ -26,24 +30,28 @@ final class MarkedTiles {
     }
 
     Optional<UUID> winnerId() {
-        return winnerIdFromRow(0)
-                   .or(() -> winnerIdFromRow(1))
-                   .or(() -> winnerIdFromRow(2))
-                   .or(() -> winnerIdFromColumn(0))
-                   .or(() -> winnerIdFromColumn(1))
-                   .or(() -> winnerIdFromColumn(2))
-                   .or(() -> winnerIdFromDiagonal(tile -> tile.row() == tile.column()))
-                   .or(() -> winnerIdFromDiagonal(tile -> tile.row() + tile.column() == 3));
+        return Stream.<Stream<Predicate<MarkedTile>>>of(
+                indexed(MarkedTile::row),
+                indexed(MarkedTile::column),
+                Stream.of(
+                    tile -> tile.row() == tile.column(),
+                    tile -> tile.row() + tile.column() == 3
+                )
+            )
+                   .flatMap(Function.identity())
+                   .map(this::winnerId)
+                   .flatMap(Optional::stream)
+                   .findAny();
     }
 
-    Optional<UUID> winnerIdFromRow(int row) {
-        var fromRow = all.stream()
-                          .filter(tile -> tile.row() == row)
-                          .collect(Collectors.toSet());
-        if (fromRow.size() != 3) {
+    Optional<UUID> winnerId(Predicate<MarkedTile> predicate) {
+        var selected = all.stream()
+                           .filter(predicate)
+                           .collect(Collectors.toSet());
+        if (selected.size() != 3) {
             return Optional.empty();
         }
-        var playerIds = fromRow.stream()
+        var playerIds = selected.stream()
                             .map(MarkedTile::playerId)
                             .collect(Collectors.toSet());
         if (playerIds.size() != 1) {
@@ -52,35 +60,8 @@ final class MarkedTiles {
         return Optional.of(playerIds.iterator().next());
     }
 
-    Optional<UUID> winnerIdFromColumn(int column) {
-        var fromColumn = all.stream()
-                             .filter(tile -> tile.column() == column)
-                             .collect(Collectors.toSet());
-        if (fromColumn.size() != 3) {
-            return Optional.empty();
-        }
-        var playerIds = fromColumn.stream()
-                            .map(MarkedTile::playerId)
-                            .collect(Collectors.toSet());
-        if (playerIds.size() != 1) {
-            return Optional.empty();
-        }
-        return Optional.of(playerIds.iterator().next());
-    }
-
-    Optional<UUID> winnerIdFromDiagonal(Predicate<MarkedTile> predicate) {
-        var fromDiagonal = all.stream()
-                               .filter(predicate)
-                               .collect(Collectors.toSet());
-        if (fromDiagonal.size() != 3) {
-            return Optional.empty();
-        }
-        var playerIds = fromDiagonal.stream()
-                            .map(MarkedTile::playerId)
-                            .collect(Collectors.toSet());
-        if (playerIds.size() != 1) {
-            return Optional.empty();
-        }
-        return Optional.of(playerIds.iterator().next());
+    private Stream<Predicate<MarkedTile>> indexed(ToIntFunction<MarkedTile> function) {
+        return IntStream.range(0, 3)
+                   .mapToObj(index -> tile -> function.applyAsInt(tile) == index);
     }
 }

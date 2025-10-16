@@ -4,6 +4,7 @@ import com.github.maximtereshchenko.aster.api.*;
 
 import java.util.LinkedHashSet;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -49,58 +50,58 @@ final class Running implements SessionState {
                 )
             );
         }
-        var nextMarkedTiles = markedTiles.with(new MarkedTile(command));
-        return nextMarkedTiles.winnerId()
+        var next = markedTiles.with(new MarkedTile(command));
+        return next.winnerId()
                    .<Transition>map(
                        winnerId -> new End(
-                           playerIds.stream()
-                               .flatMap(receiverId ->
-                                            Stream.of(
-                                                new TileMarked(
-                                                    command.sessionId(),
-                                                    receiverId,
-                                                    activePlayerId,
-                                                    command.row(),
-                                                    command.column()
-                                                ),
-                                                new SessionEnded(
-                                                    command.sessionId(),
-                                                    receiverId,
-                                                    activePlayerId
-                                                )
-                                            )
+                           events(
+                               command,
+                               receiverId -> new SessionEnded(
+                                   command.sessionId(),
+                                   receiverId,
+                                   activePlayerId
                                )
-                               .collect(Collectors.toCollection(LinkedHashSet::new))
+                           )
                        )
                    )
-                   .orElseGet(
-                       () -> {
-                           var nextPlayerId = playerIds.stream()
-                                                  .filter(playerId -> !activePlayerId.equals(
-                                                      playerId))
-                                                  .findAny()
-                                                  .orElseThrow();
-                           return new Continue(
-                               new Running(playerIds, nextPlayerId, nextMarkedTiles),
-                               playerIds.stream()
-                                   .flatMap(receiverId ->
-                                                Stream.of(
-                                                    new TileMarked(
-                                                        command.sessionId(),
-                                                        receiverId,
-                                                        activePlayerId,
-                                                        command.row(),
-                                                        command.column()
-                                                    ),
-                                                    new TurnStarted(
-                                                        command.sessionId(),
-                                                        receiverId,
-                                                        nextPlayerId
-                                                    )
-                                                )
-                                   )
-                                   .collect(Collectors.toCollection(LinkedHashSet::new))
-                           );
-                       });
+                   .orElseGet(() -> nextTurn(command, next));
+    }
+
+    private Continue nextTurn(MarkTileCommand command, MarkedTiles next) {
+        var nextPlayerId = playerIds.stream()
+                               .filter(playerId -> !activePlayerId.equals(playerId))
+                               .findAny()
+                               .orElseThrow();
+        return new Continue(
+            new Running(playerIds, nextPlayerId, next),
+            events(
+                command,
+                receiverId -> new TurnStarted(
+                    command.sessionId(),
+                    receiverId,
+                    nextPlayerId
+                )
+            )
+        );
+    }
+
+    private LinkedHashSet<AsterEvent> events(
+        MarkTileCommand command,
+        Function<UUID, AsterEvent> function
+    ) {
+        return playerIds.stream()
+                   .flatMap(receiverId ->
+                                Stream.of(
+                                    new TileMarked(
+                                        command.sessionId(),
+                                        receiverId,
+                                        activePlayerId,
+                                        command.row(),
+                                        command.column()
+                                    ),
+                                    function.apply(receiverId)
+                                )
+                   )
+                   .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 }

@@ -7,10 +7,6 @@ import java.util.List;
 
 record Continue(SessionState next, LinkedHashSet<AsterEvent> events) implements Transition {
 
-    Continue(SessionState next) {
-        this(next, new LinkedHashSet<>());
-    }
-
     Continue(SessionState next, AsterEvent... asterEvents) {
         this(next, new LinkedHashSet<>(List.of(asterEvents)));
     }
