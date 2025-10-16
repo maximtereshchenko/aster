@@ -9,43 +9,57 @@ import java.util.stream.Stream;
 
 final class Running implements SessionState {
 
-    private final UUID sessionId;
     private final LinkedHashSet<UUID> playerIds;
     private final UUID activePlayerId;
 
-    Running(UUID sessionId, LinkedHashSet<UUID> playerIds, UUID activePlayerId) {
-        this.sessionId = sessionId;
+    Running(LinkedHashSet<UUID> playerIds, UUID activePlayerId) {
         this.playerIds = playerIds;
         this.activePlayerId = activePlayerId;
     }
 
     @Override
     public Transition transition(SubmitReadinessCommand command) {
-        return new Success(
+        return new Transition(
             this,
-            new CommandRejected(sessionId, command.playerId(), command, "Session is started")
+            new CommandRejected(
+                command.sessionId(),
+                command.playerId(),
+                command,
+                "Session is started"
+            )
         );
     }
 
     @Override
     public Transition transition(MarkTileCommand command) {
+        if (!command.playerId().equals(activePlayerId)) {
+            return new Transition(
+                this,
+                new CommandRejected(
+                    command.sessionId(),
+                    command.playerId(),
+                    command,
+                    "Player is not currently active"
+                )
+            );
+        }
         var next = playerIds.stream()
                        .filter(playerId -> !activePlayerId.equals(playerId))
                        .findAny()
                        .orElseThrow();
-        return new Success(
+        return new Transition(
             this,
             playerIds.stream()
                 .flatMap(receiverId ->
                              Stream.of(
                                  new TileMarked(
-                                     sessionId,
+                                     command.sessionId(),
                                      receiverId,
                                      activePlayerId,
                                      command.row(),
                                      command.column()
                                  ),
-                                 new TurnStarted(sessionId, receiverId, next)
+                                 new TurnStarted(command.sessionId(), receiverId, next)
                              )
                 )
                 .collect(Collectors.toCollection(LinkedHashSet::new))

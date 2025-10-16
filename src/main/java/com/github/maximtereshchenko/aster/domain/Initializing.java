@@ -14,18 +14,16 @@ import java.util.stream.Stream;
 
 final class Initializing implements SessionState {
 
-    private final UUID sessionId;
     private final LinkedHashSet<UUID> playerIds;
     private final Set<UUID> ready;
 
-    private Initializing(UUID sessionId, LinkedHashSet<UUID> playerIds, Set<UUID> ready) {
-        this.sessionId = sessionId;
+    private Initializing(LinkedHashSet<UUID> playerIds, Set<UUID> ready) {
         this.playerIds = playerIds;
         this.ready = ready;
     }
 
-    Initializing(UUID sessionId, LinkedHashSet<UUID> playerIds) {
-        this(sessionId, playerIds, new HashSet<>());
+    Initializing(LinkedHashSet<UUID> playerIds) {
+        this(playerIds, new HashSet<>());
     }
 
     @Override
@@ -33,16 +31,16 @@ final class Initializing implements SessionState {
         var copy = new HashSet<>(ready);
         copy.add(command.playerId());
         if (!copy.containsAll(playerIds)) {
-            return new Success(new Initializing(sessionId, playerIds, copy));
+            return new Transition(new Initializing(playerIds, copy));
         }
         var activePlayerId = playerIds.getFirst();
-        return new Success(
-            new Running(sessionId, playerIds, activePlayerId),
+        return new Transition(
+            new Running(playerIds, activePlayerId),
             playerIds.stream()
                 .flatMap(receiverId ->
                              Stream.of(
-                                 new SessionStarted(sessionId, receiverId),
-                                 new TurnStarted(sessionId, receiverId, activePlayerId)
+                                 new SessionStarted(command.sessionId(), receiverId),
+                                 new TurnStarted(command.sessionId(), receiverId, activePlayerId)
                              )
                 )
                 .collect(Collectors.toCollection(LinkedHashSet::new))

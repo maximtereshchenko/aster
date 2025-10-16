@@ -45,7 +45,7 @@ final class AsterModuleTests {
         }
 
         @Test
-        void givenSessionStarted_thenFailedCommandResponse(Session session) {
+        void givenSessionStarted_thenCommandRejected(Session session) {
             session.firstPlayer().submitReadiness();
             session.secondPlayer().submitReadiness();
             session.secondPlayer().submitReadiness();
@@ -124,6 +124,37 @@ final class AsterModuleTests {
                         session.id(),
                         session.secondPlayer().id(),
                         session.secondPlayer().id()
+                    )
+                );
+        }
+
+        @Test
+        void givenAnotherPlayerTurn_thenCommandRejected(Session session) {
+            session.firstPlayer().submitReadiness();
+            session.secondPlayer().submitReadiness();
+            session.secondPlayer().markTile(0, 0);
+            assertThat(session.firstPlayer().events())
+                .containsExactly(
+                    new SessionStarted(session.id(), session.firstPlayer().id()),
+                    new TurnStarted(
+                        session.id(),
+                        session.firstPlayer().id(),
+                        session.firstPlayer().id()
+                    )
+                );
+            assertThat(session.secondPlayer().events())
+                .containsExactly(
+                    new SessionStarted(session.id(), session.secondPlayer().id()),
+                    new TurnStarted(
+                        session.id(),
+                        session.secondPlayer().id(),
+                        session.firstPlayer().id()
+                    ),
+                    new CommandRejected(
+                        session.id(),
+                        session.secondPlayer().id(),
+                        new MarkTileCommand(session.id(), session.secondPlayer().id(), 0, 0),
+                        "Player is not currently active"
                     )
                 );
         }
