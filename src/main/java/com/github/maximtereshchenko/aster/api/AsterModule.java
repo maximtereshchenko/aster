@@ -7,7 +7,7 @@ public interface AsterModule {
 
     void createSession(UUID sessionId, UUID firstPlayerId, UUID secondPlayerId);
 
-    void onCommand(AsterCommand asterCommand);
+    void execute(AsterCommand asterCommand);
 
     void subscribe(UUID sessionId, UUID playerId, Consumer<AsterEvent> consumer);
 }

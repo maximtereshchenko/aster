@@ -28,11 +28,15 @@ final class Player {
         return player;
     }
 
-    void submitReadiness() {
-        module.onCommand(new SubmitReadinessCommand(sessionId, id));
+    UUID id() {
+        return id;
     }
 
     List<AsterEvent> events() {
         return events;
+    }
+
+    void submitReadiness() {
+        module.execute(new SubmitReadinessCommand(sessionId, id));
     }
 }

@@ -20,8 +20,9 @@ final class AsterModuleTests {
     void givenBothPlayersReady_thenSessionStarted(Session session) {
         session.firstPlayer().submitReadiness();
         session.secondPlayer().submitReadiness();
-        var sessionStarted = new SessionStarted(session.id());
-        assertThat(session.firstPlayer().events()).containsExactly(sessionStarted);
-        assertThat(session.secondPlayer().events()).containsExactly(sessionStarted);
+        assertThat(session.firstPlayer().events())
+            .containsExactly(new SessionStarted(session.id(), session.firstPlayer().id()));
+        assertThat(session.secondPlayer().events())
+            .containsExactly(new SessionStarted(session.id(), session.secondPlayer().id()));
     }
 }

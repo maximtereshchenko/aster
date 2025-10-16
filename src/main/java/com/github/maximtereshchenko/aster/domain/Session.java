@@ -1,36 +1,41 @@
 package com.github.maximtereshchenko.aster.domain;
 
+import com.github.maximtereshchenko.aster.api.AsterCommand;
 import com.github.maximtereshchenko.aster.api.AsterEvent;
-import com.github.maximtereshchenko.aster.api.SessionStarted;
+import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
 
-import java.util.*;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 final class Session {
 
-    private final UUID id;
-    private final UUID firstPlayerId;
-    private final UUID secondPlayerId;
-    private final Map<UUID, Consumer<AsterEvent>> consumers;
-    private final Set<UUID> ready;
+    private final Subscribers subscribers;
+    private final AtomicReference<SessionState> sessionState;
 
-    Session(UUID id, UUID firstPlayerId, UUID secondPlayerId) {
-        this.id = id;
-        this.firstPlayerId = firstPlayerId;
-        this.secondPlayerId = secondPlayerId;
-        this.consumers = new HashMap<>();
-        this.ready = new HashSet<>();
+    Session(UUID sessionId, Set<UUID> playerIds) {
+        this.subscribers = new Subscribers();
+        this.sessionState = new AtomicReference<>(new Initializing(sessionId, playerIds));
     }
 
-    void submitReadiness(UUID playerId) {
-        ready.add(playerId);
-        if (ready.containsAll(Set.of(firstPlayerId, secondPlayerId))) {
-            consumers.values()
-                .forEach(consumer -> consumer.accept(new SessionStarted(id)));
+    void execute(AsterCommand asterCommand) {
+        switch (transition(asterCommand)) {
+            case Success(var next, var events) -> {
+                sessionState.set(next);
+                subscribers.consume(events);
+            }
         }
     }
 
     void subscribe(UUID playerId, Consumer<AsterEvent> consumer) {
-        consumers.put(playerId, consumer);
+        subscribers.add(playerId, consumer);
+    }
+
+    private Transition transition(AsterCommand asterCommand) {
+        return switch (asterCommand) {
+            case SubmitReadinessCommand command ->
+                sessionState.get().whenPlayerReady(command.playerId());
+        };
     }
 }
