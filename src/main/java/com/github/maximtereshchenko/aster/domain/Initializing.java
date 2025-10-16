@@ -2,26 +2,28 @@ package com.github.maximtereshchenko.aster.domain;
 
 import com.github.maximtereshchenko.aster.api.SessionStarted;
 import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
+import com.github.maximtereshchenko.aster.api.TurnStarted;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 final class Initializing implements SessionState {
 
     private final UUID sessionId;
-    private final Set<UUID> playerIds;
+    private final LinkedHashSet<UUID> playerIds;
     private final Set<UUID> ready;
 
-    private Initializing(UUID sessionId, Set<UUID> playerIds, Set<UUID> ready) {
+    private Initializing(UUID sessionId, LinkedHashSet<UUID> playerIds, Set<UUID> ready) {
         this.sessionId = sessionId;
         this.playerIds = playerIds;
         this.ready = ready;
     }
 
-    Initializing(UUID sessionId, Set<UUID> playerIds) {
+    Initializing(UUID sessionId, LinkedHashSet<UUID> playerIds) {
         this(sessionId, playerIds, new HashSet<>());
     }
 
@@ -35,7 +37,12 @@ final class Initializing implements SessionState {
         return new Success(
             new Running(sessionId, playerIds),
             playerIds.stream()
-                .map(receiverId -> new SessionStarted(sessionId, receiverId))
+                .flatMap(receiverId ->
+                             Stream.of(
+                                 new SessionStarted(sessionId, receiverId),
+                                 new TurnStarted(sessionId, receiverId, playerIds.getFirst())
+                             )
+                )
                 .collect(Collectors.toCollection(LinkedHashSet::new))
         );
     }

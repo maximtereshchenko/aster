@@ -4,7 +4,7 @@ import com.github.maximtereshchenko.aster.api.AsterCommand;
 import com.github.maximtereshchenko.aster.api.AsterEvent;
 import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
 
-import java.util.Set;
+import java.util.LinkedHashSet;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -14,7 +14,7 @@ final class Session {
     private final Subscribers subscribers;
     private final AtomicReference<SessionState> sessionState;
 
-    Session(UUID sessionId, Set<UUID> playerIds) {
+    Session(UUID sessionId, LinkedHashSet<UUID> playerIds) {
         this.subscribers = new Subscribers();
         this.sessionState = new AtomicReference<>(new Initializing(sessionId, playerIds));
     }
