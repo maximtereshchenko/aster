@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import static com.github.maximtereshchenko.aster.AsterAssertions.assertThat;
+import static com.github.maximtereshchenko.aster.MoreAssertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @ExtendWith(AsterExtension.class)
 final class AsterModuleTests {
@@ -49,6 +50,20 @@ final class AsterModuleTests {
                         "Session is started"
                     )
                 );
+        }
+
+        @Test
+        void givenSessionEnded_thenExceptionThrown(Session session) {
+            var firstPlayer = session.firstPlayer();
+            firstPlayer.submitReadiness();
+            session.secondPlayer().submitReadiness();
+            firstPlayer.markTile(0, 0);
+            session.secondPlayer().markTile(1, 0);
+            firstPlayer.markTile(0, 1);
+            session.secondPlayer().markTile(1, 1);
+            firstPlayer.markTile(0, 2);
+            assertThatThrownBy(firstPlayer::submitReadiness)
+                .isInstanceOf(IllegalArgumentException.class);
         }
     }
 
@@ -126,6 +141,20 @@ final class AsterModuleTests {
                                    .withSessionEnded(session.firstPlayer().id());
             assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
             assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
+        }
+
+        @Test
+        void givenSessionEnded_thenExceptionThrown(Session session) {
+            var secondPlayer = session.secondPlayer();
+            session.firstPlayer().submitReadiness();
+            secondPlayer.submitReadiness();
+            session.firstPlayer().markTile(0, 0);
+            secondPlayer.markTile(1, 0);
+            session.firstPlayer().markTile(0, 1);
+            secondPlayer.markTile(1, 1);
+            session.firstPlayer().markTile(0, 2);
+            assertThatThrownBy(() -> secondPlayer.markTile(0, 0))
+                .isInstanceOf(IllegalArgumentException.class);
         }
     }
 }

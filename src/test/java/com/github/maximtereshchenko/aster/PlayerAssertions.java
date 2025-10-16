@@ -4,14 +4,10 @@ import com.github.maximtereshchenko.aster.api.AsterEvent;
 import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.Assertions;
 
-final class AsterAssertions extends AbstractAssert<AsterAssertions, Player> {
+final class PlayerAssertions extends AbstractAssert<PlayerAssertions, Player> {
 
-    private AsterAssertions(Player player) {
-        super(player, AsterAssertions.class);
-    }
-
-    static AsterAssertions assertThat(Player player) {
-        return new AsterAssertions(player);
+    PlayerAssertions(Player player) {
+        super(player, PlayerAssertions.class);
     }
 
     void receivedEvents(EventBuilder eventBuilder) {

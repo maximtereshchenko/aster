@@ -21,18 +21,24 @@ public final class AsterFacade implements AsterModule {
             sessionId,
             new Session(
                 new LinkedHashSet<>(List.of(firstPlayerId, secondPlayerId)),
-                () -> sessions.remove(secondPlayerId)
+                () -> sessions.remove(sessionId)
             )
         );
     }
 
     @Override
     public void execute(AsterCommand asterCommand) {
+        if (!sessions.containsKey(asterCommand.sessionId())) {
+            throw new IllegalArgumentException();
+        }
         sessions.get(asterCommand.sessionId()).execute(asterCommand);
     }
 
     @Override
     public void subscribe(UUID sessionId, UUID playerId, Consumer<AsterEvent> consumer) {
+        if (!sessions.containsKey(sessionId)) {
+            throw new IllegalArgumentException();
+        }
         sessions.get(sessionId).subscribe(playerId, consumer);
     }
 }
