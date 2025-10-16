@@ -6,6 +6,11 @@ import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 import static com.github.maximtereshchenko.aster.MoreAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -70,6 +75,57 @@ final class AsterModuleTests {
     @Nested
     class MarkTileCommandTests {
 
+        private static Stream<List<List<Integer>>> winConditions() {
+            return Stream.of(
+                rowWinCondition(0, 2),
+                rowWinCondition(1, 0),
+                rowWinCondition(2, 1),
+                columnWinCondition(0, 2),
+                columnWinCondition(1, 0),
+                columnWinCondition(2, 1),
+                List.of(
+                    List.of(0, 0),
+                    List.of(1, 0),
+                    List.of(1, 1),
+                    List.of(2, 1),
+                    List.of(2, 2)
+                ),
+                List.of(
+                    List.of(0, 2),
+                    List.of(1, 0),
+                    List.of(1, 1),
+                    List.of(2, 1),
+                    List.of(2, 0)
+                )
+            );
+        }
+
+        private static List<List<Integer>> rowWinCondition(
+            int firstPlayerRow,
+            int secondPlayerRow
+        ) {
+            return List.of(
+                List.of(firstPlayerRow, 0),
+                List.of(secondPlayerRow, 0),
+                List.of(firstPlayerRow, 1),
+                List.of(secondPlayerRow, 1),
+                List.of(firstPlayerRow, 2)
+            );
+        }
+
+        private static List<List<Integer>> columnWinCondition(
+            int firstPlayerColumn,
+            int secondPlayerColumn
+        ) {
+            return List.of(
+                List.of(0, firstPlayerColumn),
+                List.of(0, secondPlayerColumn),
+                List.of(1, firstPlayerColumn),
+                List.of(1, secondPlayerColumn),
+                List.of(2, firstPlayerColumn)
+            );
+        }
+
         @Test
         void givenPlayerTurn_thenTileMarked(Session session) {
             session.firstPlayer().submitReadiness();
@@ -117,28 +173,20 @@ final class AsterModuleTests {
                 );
         }
 
-        @Test
-        void givenPlayerWin_thenSessionEnded(Session session) {
+        @ParameterizedTest
+        @MethodSource("winConditions")
+        void givenPlayerWin_thenSessionEnded(List<List<Integer>> tiles, Session session) {
             session.firstPlayer().submitReadiness();
             session.secondPlayer().submitReadiness();
-            session.firstPlayer().markTile(0, 0);
-            session.secondPlayer().markTile(1, 0);
-            session.firstPlayer().markTile(0, 1);
-            session.secondPlayer().markTile(1, 1);
-            session.firstPlayer().markTile(0, 2);
             var eventBuilder = new EventBuilder(session.id())
-                                   .withSessionStarted()
-                                   .withTurnStarted(session.firstPlayer().id())
-                                   .withTileMarked(session.firstPlayer().id(), 0, 0)
-                                   .withTurnStarted(session.secondPlayer().id())
-                                   .withTileMarked(session.secondPlayer().id(), 1, 0)
-                                   .withTurnStarted(session.firstPlayer().id())
-                                   .withTileMarked(session.firstPlayer().id(), 0, 1)
-                                   .withTurnStarted(session.secondPlayer().id())
-                                   .withTileMarked(session.secondPlayer().id(), 1, 1)
-                                   .withTurnStarted(session.firstPlayer().id())
-                                   .withTileMarked(session.firstPlayer().id(), 0, 2)
-                                   .withSessionEnded(session.firstPlayer().id());
+                                   .withSessionStarted();
+            for (var i = 0; i < tiles.size(); i += 2) {
+                eventBuilder = markTile(session.firstPlayer(), eventBuilder, tiles.get(i));
+                if (i + 1 < tiles.size()) {
+                    eventBuilder = markTile(session.secondPlayer(), eventBuilder, tiles.get(i + 1));
+                }
+            }
+            eventBuilder = eventBuilder.withSessionEnded(session.firstPlayer().id());
             assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
             assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
         }
@@ -155,6 +203,20 @@ final class AsterModuleTests {
             session.firstPlayer().markTile(0, 2);
             assertThatThrownBy(() -> secondPlayer.markTile(0, 0))
                 .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        private EventBuilder markTile(
+            Player player,
+            EventBuilder eventBuilder,
+            List<Integer> tile
+        ) {
+            player.markTile(tile.getFirst(), tile.getLast());
+            return eventBuilder.withTurnStarted(player.id())
+                       .withTileMarked(
+                           player.id(),
+                           tile.getFirst(),
+                           tile.getLast()
+                       );
         }
     }
 }

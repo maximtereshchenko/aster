@@ -35,7 +35,7 @@ final class MarkedTiles {
                 indexed(MarkedTile::column),
                 Stream.of(
                     tile -> tile.row() == tile.column(),
-                    tile -> tile.row() + tile.column() == 3
+                    tile -> tile.row() + tile.column() == 2
                 )
             )
                    .flatMap(Function.identity())
