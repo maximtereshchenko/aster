@@ -1,8 +1,8 @@
 package com.github.maximtereshchenko.aster.domain;
 
-import java.util.UUID;
+import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
 
 interface SessionState {
 
-    Transition whenPlayerReady(UUID playerId);
+    Transition transition(SubmitReadinessCommand command);
 }

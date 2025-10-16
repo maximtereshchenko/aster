@@ -1,5 +1,8 @@
 package com.github.maximtereshchenko.aster.domain;
 
+import com.github.maximtereshchenko.aster.api.CommandRejected;
+import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
+
 import java.util.Set;
 import java.util.UUID;
 
@@ -14,7 +17,10 @@ final class Running implements SessionState {
     }
 
     @Override
-    public Transition whenPlayerReady(UUID playerId) {
-        return new Success(this);
+    public Transition transition(SubmitReadinessCommand command) {
+        return new Success(
+            this,
+            new CommandRejected(sessionId, command.playerId(), command, "Session is started")
+        );
     }
 }

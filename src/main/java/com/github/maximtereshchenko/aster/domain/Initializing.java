@@ -1,6 +1,7 @@
 package com.github.maximtereshchenko.aster.domain;
 
 import com.github.maximtereshchenko.aster.api.SessionStarted;
+import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -25,9 +26,9 @@ final class Initializing implements SessionState {
     }
 
     @Override
-    public Transition whenPlayerReady(UUID playerId) {
+    public Transition transition(SubmitReadinessCommand command) {
         var copy = new HashSet<>(ready);
-        copy.add(playerId);
+        copy.add(command.playerId());
         if (!copy.containsAll(playerIds)) {
             return new Success(new Initializing(sessionId, playerIds, copy));
         }

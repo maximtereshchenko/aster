@@ -34,8 +34,7 @@ final class Session {
 
     private Transition transition(AsterCommand asterCommand) {
         return switch (asterCommand) {
-            case SubmitReadinessCommand command ->
-                sessionState.get().whenPlayerReady(command.playerId());
+            case SubmitReadinessCommand command -> sessionState.get().transition(command);
         };
     }
 }
