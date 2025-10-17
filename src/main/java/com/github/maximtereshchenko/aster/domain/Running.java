@@ -12,16 +12,16 @@ final class Running implements SessionState {
 
     private final LinkedHashSet<UUID> playerIds;
     private final UUID activePlayerId;
-    private final MarkedTiles markedTiles;
+    private final Tiles markedTiles;
 
-    private Running(LinkedHashSet<UUID> playerIds, UUID activePlayerId, MarkedTiles markedTiles) {
+    private Running(LinkedHashSet<UUID> playerIds, UUID activePlayerId, Tiles markedTiles) {
         this.playerIds = playerIds;
         this.activePlayerId = activePlayerId;
         this.markedTiles = markedTiles;
     }
 
     Running(LinkedHashSet<UUID> playerIds, UUID activePlayerId) {
-        this(playerIds, activePlayerId, new MarkedTiles());
+        this(playerIds, activePlayerId, new Tiles());
     }
 
     @Override
@@ -64,10 +64,18 @@ final class Running implements SessionState {
                            )
                        )
                    )
-                   .orElseGet(() -> nextTurn(command, next));
+                   .orElseGet(() -> whenNoWinner(command, next));
     }
 
-    private Continue nextTurn(MarkTileCommand command, MarkedTiles next) {
+    private Transition whenNoWinner(MarkTileCommand command, Tiles next) {
+        if (!next.hasFreeTiles()) {
+            return new End(
+                events(
+                    command,
+                    receiverId -> new SessionEnded(command.sessionId(), receiverId)
+                )
+            );
+        }
         var nextPlayerId = playerIds.stream()
                                .filter(playerId -> !activePlayerId.equals(playerId))
                                .findAny()

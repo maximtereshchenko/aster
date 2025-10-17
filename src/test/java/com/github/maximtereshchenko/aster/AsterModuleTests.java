@@ -19,6 +19,24 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 final class AsterModuleTests {
 
     @Nested
+    class SubscribeTests {
+
+        @Test
+        void givenSessionEnded_thenExceptionThrown(Session session) {
+            var firstPlayer = session.firstPlayer();
+            firstPlayer.submitReadiness();
+            session.secondPlayer().submitReadiness();
+            firstPlayer.markTile(0, 0);
+            session.secondPlayer().markTile(1, 0);
+            firstPlayer.markTile(0, 1);
+            session.secondPlayer().markTile(1, 1);
+            firstPlayer.markTile(0, 2);
+            assertThatThrownBy(firstPlayer::subscribe)
+                .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Nested
     class SubmitReadinessCommandTests {
 
         @Test
@@ -187,6 +205,44 @@ final class AsterModuleTests {
                 }
             }
             eventBuilder = eventBuilder.withSessionEnded(session.firstPlayer().id());
+            assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
+            assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
+        }
+
+        @Test
+        void givenDraw_thenSessionEnded(Session session) {
+            session.firstPlayer().submitReadiness();
+            session.secondPlayer().submitReadiness();
+            session.firstPlayer().markTile(0, 0);
+            session.secondPlayer().markTile(0, 1);
+            session.firstPlayer().markTile(0, 2);
+            session.secondPlayer().markTile(2, 0);
+            session.firstPlayer().markTile(1, 0);
+            session.secondPlayer().markTile(1, 2);
+            session.firstPlayer().markTile(1, 1);
+            session.secondPlayer().markTile(2, 2);
+            session.firstPlayer().markTile(2, 1);
+            var eventBuilder = new EventBuilder(session.id())
+                                   .withSessionStarted()
+                                   .withTurnStarted(session.firstPlayer().id())
+                                   .withTileMarked(session.firstPlayer().id(), 0, 0)
+                                   .withTurnStarted(session.secondPlayer().id())
+                                   .withTileMarked(session.secondPlayer().id(), 0, 1)
+                                   .withTurnStarted(session.firstPlayer().id())
+                                   .withTileMarked(session.firstPlayer().id(), 0, 2)
+                                   .withTurnStarted(session.secondPlayer().id())
+                                   .withTileMarked(session.secondPlayer().id(), 2, 0)
+                                   .withTurnStarted(session.firstPlayer().id())
+                                   .withTileMarked(session.firstPlayer().id(), 1, 0)
+                                   .withTurnStarted(session.secondPlayer().id())
+                                   .withTileMarked(session.secondPlayer().id(), 1, 2)
+                                   .withTurnStarted(session.firstPlayer().id())
+                                   .withTileMarked(session.firstPlayer().id(), 1, 1)
+                                   .withTurnStarted(session.secondPlayer().id())
+                                   .withTileMarked(session.secondPlayer().id(), 2, 2)
+                                   .withTurnStarted(session.firstPlayer().id())
+                                   .withTileMarked(session.firstPlayer().id(), 2, 1)
+                                   .withSessionEnded();
             assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
             assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
         }

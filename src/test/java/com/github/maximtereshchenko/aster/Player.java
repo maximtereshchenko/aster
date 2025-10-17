@@ -16,17 +16,11 @@ final class Player {
     private final AsterModule module;
     private final List<AsterEvent> events;
 
-    private Player(UUID sessionId, UUID id, AsterModule module) {
+    Player(UUID sessionId, UUID id, AsterModule module) {
         this.sessionId = sessionId;
         this.id = id;
         this.module = module;
         this.events = new ArrayList<>();
-    }
-
-    static Player from(UUID sessionId, UUID id, AsterModule module) {
-        var player = new Player(sessionId, id, module);
-        module.subscribe(sessionId, id, player.events::add);
-        return player;
     }
 
     UUID id() {
@@ -35,6 +29,10 @@ final class Player {
 
     List<AsterEvent> events() {
         return events;
+    }
+
+    void subscribe() {
+        module.subscribe(sessionId, id, events::add);
     }
 
     void submitReadiness() {

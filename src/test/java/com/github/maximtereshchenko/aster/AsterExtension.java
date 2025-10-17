@@ -27,11 +27,11 @@ final class AsterExtension implements ParameterResolver {
         var secondPlayerId = uuid(3);
         var module = new AsterFacade();
         module.createSession(sessionId, firstPlayerId, secondPlayerId);
-        return new Session(
-            sessionId,
-            Player.from(sessionId, firstPlayerId, module),
-            Player.from(sessionId, secondPlayerId, module)
-        );
+        var first = new Player(sessionId, firstPlayerId, module);
+        var second = new Player(sessionId, secondPlayerId, module);
+        first.subscribe();
+        second.subscribe();
+        return new Session(sessionId, first, second);
     }
 
     private UUID uuid(int index) {

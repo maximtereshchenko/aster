@@ -11,22 +11,22 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-final class MarkedTiles {
+final class Tiles {
 
-    private final Set<MarkedTile> all;
+    private final Set<MarkedTile> markedTiles;
 
-    private MarkedTiles(Set<MarkedTile> all) {
-        this.all = all;
+    private Tiles(Set<MarkedTile> markedTiles) {
+        this.markedTiles = markedTiles;
     }
 
-    MarkedTiles() {
+    Tiles() {
         this(Set.of());
     }
 
-    MarkedTiles with(MarkedTile markedTile) {
-        var copy = new HashSet<>(all);
+    Tiles with(MarkedTile markedTile) {
+        var copy = new HashSet<>(markedTiles);
         copy.add(markedTile);
-        return new MarkedTiles(copy);
+        return new Tiles(copy);
     }
 
     Optional<UUID> winnerId() {
@@ -45,7 +45,7 @@ final class MarkedTiles {
     }
 
     Optional<UUID> winnerId(Predicate<MarkedTile> predicate) {
-        var selected = all.stream()
+        var selected = markedTiles.stream()
                            .filter(predicate)
                            .collect(Collectors.toSet());
         if (selected.size() != 3) {
@@ -58,6 +58,10 @@ final class MarkedTiles {
             return Optional.empty();
         }
         return Optional.of(playerIds.iterator().next());
+    }
+
+    boolean hasFreeTiles() {
+        return markedTiles.size() != 9;
     }
 
     private Stream<Predicate<MarkedTile>> indexed(ToIntFunction<MarkedTile> function) {

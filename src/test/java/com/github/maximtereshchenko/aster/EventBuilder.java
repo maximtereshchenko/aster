@@ -41,6 +41,10 @@ final class EventBuilder {
         return with(playerId -> new SessionEnded(sessionId, playerId, winnerId));
     }
 
+    EventBuilder withSessionEnded() {
+        return with(playerId -> new SessionEnded(sessionId, playerId));
+    }
+
     AsterEvent[] build(UUID playerId) {
         return events.stream()
                    .map(event -> event.apply(playerId))
