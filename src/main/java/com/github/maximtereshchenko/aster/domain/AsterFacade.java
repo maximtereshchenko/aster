@@ -1,27 +1,32 @@
 package com.github.maximtereshchenko.aster.domain;
 
-import com.github.maximtereshchenko.aster.api.AsterCommand;
-import com.github.maximtereshchenko.aster.api.AsterEvent;
 import com.github.maximtereshchenko.aster.api.AsterModule;
+import com.github.maximtereshchenko.aster.api.command.AsterCommand;
+import com.github.maximtereshchenko.aster.api.port.Guard;
 
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
 public final class AsterFacade implements AsterModule {
 
-    private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
+    private final Guard guard;
+    private final Map<UUID, Session> sessions;
+
+    public AsterFacade(Guard guard) {
+        this.guard = guard;
+        this.sessions = new ConcurrentHashMap<>();
+    }
 
     @Override
     public void createSession(UUID sessionId, UUID firstPlayerId, UUID secondPlayerId) {
         sessions.put(
             sessionId,
             new Session(
-                new LinkedHashSet<>(List.of(firstPlayerId, secondPlayerId)),
-                () -> sessions.remove(sessionId)
+                guard,
+                List.of(firstPlayerId, secondPlayerId),
+                new RemoveEndedSession(sessionId, sessions)
             )
         );
     }
@@ -31,14 +36,6 @@ public final class AsterFacade implements AsterModule {
         if (!sessions.containsKey(asterCommand.sessionId())) {
             throw new IllegalArgumentException();
         }
-        sessions.get(asterCommand.sessionId()).execute(asterCommand);
-    }
-
-    @Override
-    public void subscribe(UUID sessionId, UUID playerId, Consumer<AsterEvent> consumer) {
-        if (!sessions.containsKey(sessionId)) {
-            throw new IllegalArgumentException();
-        }
-        sessions.get(sessionId).subscribe(playerId, consumer);
+        sessions.get(asterCommand.sessionId()).submit(asterCommand);
     }
 }

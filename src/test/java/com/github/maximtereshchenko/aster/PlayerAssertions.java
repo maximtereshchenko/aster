@@ -1,6 +1,6 @@
 package com.github.maximtereshchenko.aster;
 
-import com.github.maximtereshchenko.aster.api.AsterEvent;
+import com.github.maximtereshchenko.aster.api.event.AsterEvent;
 import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.Assertions;
 

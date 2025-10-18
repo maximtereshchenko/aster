@@ -1,49 +1,56 @@
 package com.github.maximtereshchenko.aster.domain;
 
-import com.github.maximtereshchenko.aster.api.AsterCommand;
-import com.github.maximtereshchenko.aster.api.AsterEvent;
-import com.github.maximtereshchenko.aster.api.MarkTileCommand;
-import com.github.maximtereshchenko.aster.api.SubmitReadinessCommand;
+import com.github.maximtereshchenko.aster.api.command.AsterCommand;
+import com.github.maximtereshchenko.aster.api.port.Approved;
+import com.github.maximtereshchenko.aster.api.port.Guard;
+import com.github.maximtereshchenko.aster.api.port.Rejected;
+import com.github.maximtereshchenko.aster.api.state.SessionState;
 
-import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Consumer;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.stream.Stream;
 
 final class Session {
 
-    private final AtomicReference<SessionState> sessionState;
-    private final Runnable onEnd;
-    private final Subscribers subscribers;
+    private final Guard guard;
+    private final Effects effects;
+    private final ScheduledExecutorService scheduler;
+    private SessionState state;
 
-    Session(LinkedHashSet<UUID> playerIds, Runnable onEnd) {
-        this.sessionState = new AtomicReference<>(new Initializing(playerIds));
-        this.onEnd = onEnd;
-        this.subscribers = new Subscribers();
+    Session(
+        Guard guard,
+        List<UUID> playerIds,
+        RemoveEndedSession removeEndedSession
+    ) {
+        this.guard = guard;
+        this.effects = new Effects();
+        this.scheduler = Executors.newSingleThreadScheduledExecutor();
+        this.state = new SessionState(playerIds);
+        Stream.of(
+                new RegisterBroadcasting(effects),
+                new MarkPlayerReady(),
+                new MarkTile(),
+                new StartSession(),
+                new WinCondition(),
+                new ChooseActivePlayer(),
+                removeEndedSession
+            )
+            .forEach(effects::register);
     }
 
-    void execute(AsterCommand asterCommand) {
-        var current = sessionState.get();
-        switch (transition(asterCommand, current)) {
-            case Continue(var next, var events) -> {
-                sessionState.set(next);
-                subscribers.consume(events);
-            }
-            case End(var events) -> {
-                subscribers.consume(events);
-                onEnd.run();
-            }
-        }
+    void submit(AsterCommand asterCommand) {
+        scheduler.submit(() -> execute(asterCommand));
     }
 
-    void subscribe(UUID playerId, Consumer<AsterEvent> consumer) {
-        subscribers.add(playerId, consumer);
-    }
-
-    private Transition transition(AsterCommand asterCommand, SessionState current) {
-        return switch (asterCommand) {
-            case SubmitReadinessCommand command -> current.transition(command);
-            case MarkTileCommand command -> current.transition(command);
-        };
+    private void execute(AsterCommand asterCommand) {
+        state = effects.state(
+            switch (guard.approval(asterCommand, state)) {
+                case Approved() -> new CommandApproved(asterCommand);
+                case Rejected(var reason) -> new CommandRejected(asterCommand, reason);
+            },
+            state
+        );
     }
 }

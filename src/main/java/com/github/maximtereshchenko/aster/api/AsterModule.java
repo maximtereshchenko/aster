@@ -1,13 +1,12 @@
 package com.github.maximtereshchenko.aster.api;
 
+import com.github.maximtereshchenko.aster.api.command.AsterCommand;
+
 import java.util.UUID;
-import java.util.function.Consumer;
 
 public interface AsterModule {
 
     void createSession(UUID sessionId, UUID firstPlayerId, UUID secondPlayerId);
 
     void execute(AsterCommand asterCommand);
-
-    void subscribe(UUID sessionId, UUID playerId, Consumer<AsterEvent> consumer);
 }

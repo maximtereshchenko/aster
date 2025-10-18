@@ -1,4 +1,4 @@
-package com.github.maximtereshchenko.aster.api;
+package com.github.maximtereshchenko.aster.api.command;
 
 import java.util.UUID;
 

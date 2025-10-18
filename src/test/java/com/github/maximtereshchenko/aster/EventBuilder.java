@@ -1,6 +1,7 @@
 package com.github.maximtereshchenko.aster;
 
-import com.github.maximtereshchenko.aster.api.*;
+import com.github.maximtereshchenko.aster.api.command.AsterCommand;
+import com.github.maximtereshchenko.aster.api.event.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,27 +23,27 @@ final class EventBuilder {
     }
 
     EventBuilder withSessionStarted() {
-        return with(playerId -> new SessionStarted(sessionId, playerId));
+        return with(playerId -> new SessionStartedEvent());
     }
 
     EventBuilder withTurnStarted(UUID activePlayerId) {
-        return with(playerId -> new TurnStarted(sessionId, playerId, activePlayerId));
+        return with(playerId -> new TurnStartedEvent(activePlayerId));
     }
 
     EventBuilder withCommandRejected(AsterCommand asterCommand, String reason) {
-        return with(playerId -> new CommandRejected(sessionId, playerId, asterCommand, reason));
+        return with(playerId -> new CommandRejectedEvent(asterCommand, reason));
     }
 
     EventBuilder withTileMarked(UUID actorId, int row, int column) {
-        return with(playerId -> new TileMarked(sessionId, playerId, actorId, row, column));
+        return with(playerId -> new TileMarkedEvent(actorId, row, column));
     }
 
     EventBuilder withSessionEnded(UUID winnerId) {
-        return with(playerId -> new SessionEnded(sessionId, playerId, winnerId));
+        return with(playerId -> new SessionEndedEvent(winnerId));
     }
 
     EventBuilder withSessionEnded() {
-        return with(playerId -> new SessionEnded(sessionId, playerId));
+        return with(playerId -> new SessionEndedEvent());
     }
 
     AsterEvent[] build(UUID playerId) {
