@@ -17,4 +17,16 @@ final class AsterQueueModuleTests {
         module.createSessions();
         assertThat(asterCoreModule.sessions()).isEmpty();
     }
+
+    @Test
+    void givenSinglePlayer_thenNoSessions(
+        AsterQueueModule module,
+        Player player,
+        FakeAsterCoreModule asterCoreModule
+    ) {
+        player.queue(module);
+        module.createSessions();
+        assertThat(player.sessionId()).isEmpty();
+        assertThat(asterCoreModule.sessions()).isEmpty();
+    }
 }
