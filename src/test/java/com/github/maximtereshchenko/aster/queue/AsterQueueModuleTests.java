@@ -62,4 +62,23 @@ final class AsterQueueModuleTests {
             .get()
             .isIn(asterCoreModule.sessions());
     }
+
+    @Test
+    void givenThreePlayers_thenSingleSession(
+        AsterQueueModule module,
+        Player first,
+        Player second,
+        Player third,
+        FakeAsterCoreModule asterCoreModule
+    ) {
+        first.queue(module);
+        second.queue(module);
+        third.queue(module);
+        module.createSessions();
+        assertThat(asterCoreModule.sessions()).hasSize(1);
+        assertThat(first.sessionId()).isEqualTo(second.sessionId())
+            .get()
+            .isIn(asterCoreModule.sessions());
+        assertThat(third.sessionId()).isEmpty();
+    }
 }
