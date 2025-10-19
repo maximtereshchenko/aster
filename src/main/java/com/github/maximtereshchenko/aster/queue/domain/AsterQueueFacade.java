@@ -34,4 +34,9 @@ public final class AsterQueueFacade implements AsterQueueModule {
     public void queue(UUID playerId, Consumer<UUID> sessionIdConsumer) {
         players.add(new Player(playerId, sessionIdConsumer));
     }
+
+    @Override
+    public void dequeue(UUID playerId) {
+        players.removeIf(player -> player.id().equals(playerId));
+    }
 }

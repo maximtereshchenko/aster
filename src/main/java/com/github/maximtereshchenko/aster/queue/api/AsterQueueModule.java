@@ -8,4 +8,6 @@ public interface AsterQueueModule {
     void createSessions();
 
     void queue(UUID playerId, Consumer<UUID> sessionIdConsumer);
+
+    void dequeue(UUID playerId);
 }

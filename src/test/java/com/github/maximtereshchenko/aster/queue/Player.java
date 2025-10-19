@@ -21,4 +21,8 @@ final class Player {
     void queue(AsterQueueModule module) {
         module.queue(id, created -> sessionId = created);
     }
+
+    void deque(AsterQueueModule module) {
+        module.dequeue(id);
+    }
 }
