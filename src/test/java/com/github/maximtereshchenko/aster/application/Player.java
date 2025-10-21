@@ -12,8 +12,6 @@ import java.io.UncheckedIOException;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static com.github.maximtereshchenko.aster.Waiting.waitUntil;
-
 final class Player implements WsListener {
 
     private final UUID id;
@@ -41,6 +39,11 @@ final class Player implements WsListener {
     }
 
     @Override
+    public void onClose(WsSession session, int status, String reason) {
+        this.session.set(null);
+    }
+
+    @Override
     public void onOpen(WsSession session) {
         this.session.set(session);
     }
@@ -50,7 +53,6 @@ final class Player implements WsListener {
     }
 
     void queue() {
-        waitUntil(() -> session.get() != null);
         session.get()
             .send(
                 BufferData.create(
@@ -64,9 +66,12 @@ final class Player implements WsListener {
     }
 
     void dequeue() {
-        waitUntil(() -> session.get() != null);
         session.get()
             .close(WsCloseCodes.NORMAL_CLOSE, "");
+    }
+
+    boolean isConnected() {
+        return session.get() != null;
     }
 
     UUID sessionId() {

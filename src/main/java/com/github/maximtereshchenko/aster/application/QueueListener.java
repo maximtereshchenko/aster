@@ -5,6 +5,7 @@ import com.github.maximtereshchenko.aster.queue.generated.QueueRequest;
 import com.github.maximtereshchenko.aster.queue.generated.SessionCreatedResponse;
 import com.google.protobuf.InvalidProtocolBufferException;
 import io.helidon.common.buffers.BufferData;
+import io.helidon.websocket.WsCloseCodes;
 import io.helidon.websocket.WsListener;
 import io.helidon.websocket.WsSession;
 
@@ -31,18 +32,7 @@ final class QueueListener implements WsListener {
                     .getPlayerId()
             );
             playerIds.put(session, playerId);
-            module.queue(
-                playerId,
-                sessionId -> session.send(
-                    BufferData.create(
-                        SessionCreatedResponse.newBuilder()
-                            .setSessionId(sessionId.toString())
-                            .build()
-                            .toByteArray()
-                    ),
-                    true
-                )
-            );
+            module.queue(playerId, sessionId -> onSessionCreated(session, sessionId));
         } catch (InvalidProtocolBufferException e) {
             throw new UncheckedIOException(e);
         }
@@ -52,5 +42,18 @@ final class QueueListener implements WsListener {
     public void onClose(WsSession session, int status, String reason) {
         module.dequeue(playerIds.get(session));
         playerIds.remove(session);
+    }
+
+    private void onSessionCreated(WsSession session, UUID sessionId) {
+        session.send(
+            BufferData.create(
+                SessionCreatedResponse.newBuilder()
+                    .setSessionId(sessionId.toString())
+                    .build()
+                    .toByteArray()
+            ),
+            true
+        );
+        session.close(WsCloseCodes.NORMAL_CLOSE, "Sent session ID");
     }
 }

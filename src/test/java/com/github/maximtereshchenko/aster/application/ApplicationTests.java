@@ -13,7 +13,6 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.time.Duration;
 
-import static com.github.maximtereshchenko.aster.Waiting.waitUntil;
 import static com.github.maximtereshchenko.aster.Waiting.waitUntilAsserted;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,6 +36,7 @@ final class ApplicationTests {
     @Test
     void givenPlayerQueues_thenPlayerQueued(Player player, WsClient client) {
         client.connect("/queue", player);
+        waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
         player.queue();
         waitUntilAsserted(() -> assertThat(QUEUE_MODULE.queue()).containsExactly(player.id()));
     }
@@ -44,6 +44,7 @@ final class ApplicationTests {
     @Test
     void givenPlayerDisconnects_thenPlayerDequeued(Player player, WsClient client) {
         client.connect("/queue", player);
+        waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
         player.queue();
         player.dequeue();
         waitUntilAsserted(Duration.ofMillis(100), () -> assertThat(QUEUE_MODULE.queue()).isEmpty());
@@ -56,10 +57,14 @@ final class ApplicationTests {
         WsClient client
     ) {
         client.connect("/queue", player);
+        waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
         player.queue();
-        waitUntil(() -> QUEUE_MODULE.queue().contains(player.id()));
+        waitUntilAsserted(() -> assertThat(QUEUE_MODULE.queue()).containsExactly(player.id()));
         var sessionId = identifiers.next();
         QUEUE_MODULE.sendSessionId(sessionId);
-        waitUntilAsserted(() -> assertThat(player.sessionId()).isEqualTo(sessionId));
+        waitUntilAsserted(() -> {
+            assertThat(player.isConnected()).isFalse();
+            assertThat(player.sessionId()).isEqualTo(sessionId);
+        });
     }
 }

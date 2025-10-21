@@ -5,14 +5,9 @@ import org.awaitility.core.ConditionFactory;
 import org.awaitility.core.ThrowingRunnable;
 
 import java.time.Duration;
-import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 
 public final class Waiting {
-
-    public static void waitUntil(Callable<Boolean> condition) {
-        await(Duration.ZERO).until(condition);
-    }
 
     public static void waitUntilAsserted(ThrowingRunnable assertion) {
         waitUntilAsserted(Duration.ZERO, assertion);
