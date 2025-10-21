@@ -34,7 +34,7 @@ final class AsterQueueExtension implements ParameterResolver {
         var type = parameterContext.getParameter().getType();
         if (type == Player.class) {
             return new Player(
-                store.computeIfAbsent(
+                store.getOrComputeIfAbsent(
                         Identifiers.class,
                         key -> new Identifiers(),
                         Identifiers.class
@@ -42,12 +42,12 @@ final class AsterQueueExtension implements ParameterResolver {
                     .next()
             );
         }
-        var asterCoreModule = store.computeIfAbsent(
+        var asterCoreModule = store.getOrComputeIfAbsent(
             FakeAsterCoreModule.class,
             key -> new FakeAsterCoreModule(),
             AsterCoreModule.class
         );
-        store.computeIfAbsent(
+        store.getOrComputeIfAbsent(
             AsterQueueModule.class,
             key -> new AsterQueueFacade(asterCoreModule)
         );

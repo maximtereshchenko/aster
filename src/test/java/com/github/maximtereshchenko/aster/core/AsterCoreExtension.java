@@ -27,12 +27,12 @@ final class AsterCoreExtension implements ParameterResolver {
         ExtensionContext extensionContext
     ) {
         var store = extensionContext.getStore(namespace);
-        var guard = store.computeIfAbsent(
+        var guard = store.getOrComputeIfAbsent(
             FakeGuard.class,
             guardKey -> new FakeGuard(),
             Guard.class
         );
-        store.computeIfAbsent(Session.class, sessionKey -> session(guard));
+        store.getOrComputeIfAbsent(Session.class, sessionKey -> session(guard));
         return store.get(parameterContext.getParameter().getType());
     }
 

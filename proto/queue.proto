@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+option java_package = "com.github.maximtereshchenko.aster.queue.generated";
+option java_multiple_files = true;
+
+message QueueRequest {
+  string player_id = 1;
+}
+
+message SessionCreatedResponse {
+  string session_id = 1;
+}
