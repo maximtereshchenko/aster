@@ -2,27 +2,22 @@ package com.github.maximtereshchenko.aster.core;
 
 import com.github.maximtereshchenko.aster.core.api.command.MarkTileCommand;
 import com.github.maximtereshchenko.aster.core.api.event.CommandRejectedEvent;
-import org.awaitility.Awaitility;
-import org.awaitility.core.ConditionFactory;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.time.Duration;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
+import static com.github.maximtereshchenko.aster.Waiting.waitUntilAsserted;
 import static com.github.maximtereshchenko.aster.core.MoreAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @ExtendWith(AsterCoreExtension.class)
 final class AsterCoreModuleTests {
-
-    private ConditionFactory await() {
-        return Awaitility.await().atMost(1, TimeUnit.SECONDS);
-    }
 
     @Nested
     class ExceptionalTests {
@@ -37,7 +32,7 @@ final class AsterCoreModuleTests {
             firstPlayer.markTile(0, 1);
             session.secondPlayer().markTile(1, 1);
             firstPlayer.markTile(0, 2);
-            await().untilAsserted(
+            waitUntilAsserted(
                 () -> assertThatThrownBy(firstPlayer::connect)
                           .isInstanceOf(IllegalArgumentException.class)
             );
@@ -47,7 +42,7 @@ final class AsterCoreModuleTests {
         void givenGuardRejectsCommand_thenCommandRejected(Session session, FakeGuard guard) {
             guard.reject(MarkTileCommand.class);
             session.firstPlayer().markTile(0, 0);
-            await().untilAsserted(() -> {
+            waitUntilAsserted(() -> {
                 assertThat(session.firstPlayer())
                     .receivedEvents(
                         new CommandRejectedEvent(
@@ -66,11 +61,13 @@ final class AsterCoreModuleTests {
         @Test
         void givenSinglePlayerReady_thenSessionNotStarted(Session session) {
             session.firstPlayer().submitReadiness();
-            await().atLeast(100, TimeUnit.MILLISECONDS)
-                .untilAsserted(() -> {
+            waitUntilAsserted(
+                Duration.ofMillis(100),
+                () -> {
                     assertThat(session.firstPlayer()).receivedNoEvents();
                     assertThat(session.secondPlayer()).receivedNoEvents();
-                });
+                }
+            );
         }
 
         @Test
@@ -80,7 +77,7 @@ final class AsterCoreModuleTests {
             var eventBuilder = new EventBuilder(session.id())
                                    .withSessionStarted()
                                    .withTurnStarted(session.firstPlayer().id());
-            await().untilAsserted(() -> {
+            waitUntilAsserted(() -> {
                 assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
                 assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
             });
@@ -151,7 +148,7 @@ final class AsterCoreModuleTests {
                                    .withTurnStarted(session.firstPlayer().id())
                                    .withTileMarked(session.firstPlayer().id(), 0, 0)
                                    .withTurnStarted(session.secondPlayer().id());
-            await().untilAsserted(() -> {
+            waitUntilAsserted(() -> {
                 assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
                 assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
             });
@@ -163,7 +160,7 @@ final class AsterCoreModuleTests {
             session.firstPlayer().submitReadiness();
             session.secondPlayer().submitReadiness();
             var eventBuilder = eventBuilder(tiles, session);
-            await().untilAsserted(() -> {
+            waitUntilAsserted(() -> {
                 assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
                 assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
             });
@@ -203,7 +200,7 @@ final class AsterCoreModuleTests {
                                    .withTurnStarted(session.firstPlayer().id())
                                    .withTileMarked(session.firstPlayer().id(), 2, 1)
                                    .withSessionEnded();
-            await().untilAsserted(() -> {
+            waitUntilAsserted(() -> {
                 assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
                 assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
             });
