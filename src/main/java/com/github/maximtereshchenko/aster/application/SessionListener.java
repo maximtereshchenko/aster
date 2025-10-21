@@ -1,7 +1,6 @@
 package com.github.maximtereshchenko.aster.application;
 
 import com.github.maximtereshchenko.aster.core.api.AsterCoreModule;
-import com.github.maximtereshchenko.aster.core.api.event.AsterEvent;
 import com.github.maximtereshchenko.aster.core.generated.CommandRequest;
 import com.google.protobuf.InvalidProtocolBufferException;
 import io.helidon.common.buffers.BufferData;
@@ -26,18 +25,11 @@ final class SessionListener implements WsListener {
             module.execute(
                 converter.asterCommand(
                     CommandRequest.parseFrom(buffer.readBytes()),
-                    asterEvent -> onEvent(session, asterEvent)
+                    new WebsocketConnection(session, converter)
                 )
             );
         } catch (InvalidProtocolBufferException e) {
             throw new UncheckedIOException(e);
         }
-    }
-
-    private void onEvent(WsSession session, AsterEvent asterEvent) {
-        session.send(
-            BufferData.create(converter.eventResponse(asterEvent).toByteArray()),
-            true
-        );
     }
 }

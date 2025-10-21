@@ -10,8 +10,9 @@ final class PlayerAssertions extends AbstractAssert<PlayerAssertions, Player> {
         super(player, PlayerAssertions.class);
     }
 
-    void receivedEvents(EventBuilder eventBuilder) {
+    PlayerAssertions receivedEvents(EventBuilder eventBuilder) {
         receivedEvents(eventBuilder.build(actual().id()));
+        return myself;
     }
 
     void receivedEvents(AsterEvent... events) {
@@ -20,5 +21,9 @@ final class PlayerAssertions extends AbstractAssert<PlayerAssertions, Player> {
 
     void receivedNoEvents() {
         Assertions.assertThat(actual().events()).isEmpty();
+    }
+
+    void isDisconnected() {
+        Assertions.assertThat(actual().isConnectionClosed()).isTrue();
     }
 }

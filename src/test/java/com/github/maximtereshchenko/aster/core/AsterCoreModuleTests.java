@@ -161,8 +161,8 @@ final class AsterCoreModuleTests {
             session.secondPlayer().submitReadiness();
             var eventBuilder = eventBuilder(tiles, session);
             waitUntilAsserted(() -> {
-                assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
-                assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
+                assertThat(session.firstPlayer()).receivedEvents(eventBuilder).isDisconnected();
+                assertThat(session.secondPlayer()).receivedEvents(eventBuilder).isDisconnected();
             });
         }
 
@@ -201,8 +201,8 @@ final class AsterCoreModuleTests {
                                    .withTileMarked(session.firstPlayer().id(), 2, 1)
                                    .withSessionEnded();
             waitUntilAsserted(() -> {
-                assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
-                assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
+                assertThat(session.firstPlayer()).receivedEvents(eventBuilder).isDisconnected();
+                assertThat(session.secondPlayer()).receivedEvents(eventBuilder).isDisconnected();
             });
         }
 

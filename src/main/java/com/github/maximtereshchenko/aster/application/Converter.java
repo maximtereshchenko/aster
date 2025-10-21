@@ -1,23 +1,19 @@
 package com.github.maximtereshchenko.aster.application;
 
-import com.github.maximtereshchenko.aster.core.api.command.AsterCommand;
-import com.github.maximtereshchenko.aster.core.api.command.ConnectCommand;
-import com.github.maximtereshchenko.aster.core.api.command.MarkTileCommand;
-import com.github.maximtereshchenko.aster.core.api.command.SubmitReadinessCommand;
+import com.github.maximtereshchenko.aster.core.api.command.*;
 import com.github.maximtereshchenko.aster.core.api.event.*;
 import com.github.maximtereshchenko.aster.core.generated.*;
 import org.mapstruct.Mapper;
 
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Consumer;
 
 @Mapper
 abstract class Converter {
 
-    final AsterCommand asterCommand(CommandRequest request, Consumer<AsterEvent> consumer) {
+    final AsterCommand asterCommand(CommandRequest request, Connection connection) {
         return switch (request.getPayloadCase()) {
-            case CONNECTCOMMAND -> connectCommand(request.getConnectCommand(), consumer);
+            case CONNECTCOMMAND -> connectCommand(request.getConnectCommand(), connection);
             case SUBMITREADINESSCOMMAND ->
                 submitReadinessCommand(request.getSubmitReadinessCommand());
             case MARKTILECOMMAND -> markTileCommand(request.getMarkTileCommand());
@@ -50,7 +46,7 @@ abstract class Converter {
 
     abstract ConnectCommand connectCommand(
         ConnectCommandRequest request,
-        Consumer<AsterEvent> consumer
+        Connection connection
     );
 
     abstract SubmitReadinessCommand submitReadinessCommand(SubmitReadinessCommandRequest request);

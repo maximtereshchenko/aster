@@ -18,7 +18,7 @@ final class RegisterBroadcasting extends SideEffect {
         if (trigger instanceof CommandApproved(var command) &&
                 command instanceof ConnectCommand connectCommand) {
             effects.register(
-                new Broadcasting(connectCommand.playerId(), connectCommand.consumer())
+                new Broadcasting(connectCommand.playerId(), connectCommand.connection())
             );
         }
     }

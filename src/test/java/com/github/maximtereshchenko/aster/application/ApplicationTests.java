@@ -97,4 +97,18 @@ final class ApplicationTests {
                       )
         );
     }
+
+    @Test
+    void givenSessionEnded_thenConnectionClosed(
+        SessionPlayer player,
+        Identifiers identifiers,
+        WsClient client
+    ) {
+        client.connect("/session", player);
+        waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
+        player.sendConnectCommand(identifiers.next());
+        waitUntilAsserted(() -> assertThat(CORE_MODULE.players()).containsExactly(player.id()));
+        CORE_MODULE.disconnectPlayers();
+        waitUntilAsserted(() -> assertThat(player.isConnected()).isFalse());
+    }
 }
