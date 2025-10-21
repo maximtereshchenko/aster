@@ -16,7 +16,9 @@ final class WebsocketExtension implements ParameterResolver {
         ExtensionContext extensionContext
     ) {
         var type = parameterContext.getParameter().getType();
-        return type == Player.class || type == Identifiers.class;
+        return type == QueuingPlayer.class ||
+                   type == SessionPlayer.class
+                   || type == Identifiers.class;
     }
 
     @Override
@@ -30,9 +32,13 @@ final class WebsocketExtension implements ParameterResolver {
             guardKey -> new Identifiers(),
             Identifiers.class
         );
-        if (parameterContext.getParameter().getType() == Identifiers.class) {
-            return identifiers;
+        var type = parameterContext.getParameter().getType();
+        if (type == QueuingPlayer.class) {
+            return new QueuingPlayer(identifiers.next());
         }
-        return new Player(identifiers.next());
+        if (type == SessionPlayer.class) {
+            return new SessionPlayer(identifiers.next());
+        }
+        return identifiers;
     }
 }

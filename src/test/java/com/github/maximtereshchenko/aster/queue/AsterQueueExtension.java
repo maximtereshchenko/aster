@@ -1,5 +1,6 @@
 package com.github.maximtereshchenko.aster.queue;
 
+import com.github.maximtereshchenko.aster.FakeAsterCoreModule;
 import com.github.maximtereshchenko.aster.Identifiers;
 import com.github.maximtereshchenko.aster.core.api.AsterCoreModule;
 import com.github.maximtereshchenko.aster.queue.api.AsterQueueModule;

@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+option java_package = "com.github.maximtereshchenko.aster.core.generated";
+option java_multiple_files = true;
+
+message CommandRequest {
+  oneof payload {
+    ConnectCommandRequest connectCommand = 1;
+    SubmitReadinessCommandRequest submitReadinessCommand = 2;
+    MarkTileCommandRequest markTileCommand = 3;
+  }
+}
+
+message ConnectCommandRequest {
+  string sessionId = 1;
+  string playerId = 2;
+}
+
+message SubmitReadinessCommandRequest {
+  string sessionId = 1;
+  string playerId = 2;
+}
+
+message MarkTileCommandRequest {
+  string sessionId = 1;
+  string playerId = 2;
+  uint32 row = 3;
+  uint32 column = 4;
+}
+
+message EventResponse {
+  oneof payload {
+    CommandRejectedEventResponse commandRejectedEvent = 1;
+    SessionStartedEventResponse sessionStartedEvent = 2;
+    TurnStartedEventResponse turnStartedEvent = 3;
+    TileMarkedEventResponse tileMarkedEvent = 4;
+    SessionEndedEventResponse sessionEndedEvent = 5;
+  }
+}
+
+message CommandRejectedEventResponse {
+  CommandRequest commandRequest = 1;
+  string reason = 2;
+}
+
+message SessionStartedEventResponse {}
+
+message TurnStartedEventResponse {
+  string playerId= 1;
+}
+
+message TileMarkedEventResponse {
+  string playerId= 1;
+  uint32 row = 2;
+  uint32 column = 3;
+}
+
+message SessionEndedEventResponse {
+  optional string winnerId= 1;
+}

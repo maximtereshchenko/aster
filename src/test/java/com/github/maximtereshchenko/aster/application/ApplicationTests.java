@@ -1,6 +1,10 @@
 package com.github.maximtereshchenko.aster.application;
 
+import com.github.maximtereshchenko.aster.FakeAsterCoreModule;
 import com.github.maximtereshchenko.aster.Identifiers;
+import com.github.maximtereshchenko.aster.core.api.event.SessionEndedEvent;
+import com.github.maximtereshchenko.aster.core.generated.EventResponse;
+import com.github.maximtereshchenko.aster.core.generated.SessionEndedEventResponse;
 import io.helidon.webclient.websocket.WsClient;
 import io.helidon.webserver.testing.junit5.ServerTest;
 import io.helidon.webserver.testing.junit5.SetUpRoute;
@@ -22,19 +26,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 final class ApplicationTests {
 
     private static final FakeAsterQueueModule QUEUE_MODULE = new FakeAsterQueueModule();
+    private static final FakeAsterCoreModule CORE_MODULE = new FakeAsterCoreModule();
 
     @SetUpRoute
     static void routing(WsRouting.Builder builder) {
-        new RoutingConfiguration(QUEUE_MODULE).apply(builder);
+        new RoutingConfiguration(QUEUE_MODULE, CORE_MODULE).apply(builder);
     }
 
     @BeforeEach
     void cleanUp() {
         QUEUE_MODULE.clear();
+        CORE_MODULE.clear();
     }
 
     @Test
-    void givenPlayerQueues_thenPlayerQueued(Player player, WsClient client) {
+    void givenPlayerQueues_thenPlayerQueued(QueuingPlayer player, WsClient client) {
         client.connect("/queue", player);
         waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
         player.queue();
@@ -42,7 +48,7 @@ final class ApplicationTests {
     }
 
     @Test
-    void givenPlayerDisconnects_thenPlayerDequeued(Player player, WsClient client) {
+    void givenPlayerDisconnects_thenPlayerDequeued(QueuingPlayer player, WsClient client) {
         client.connect("/queue", player);
         waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
         player.queue();
@@ -52,7 +58,7 @@ final class ApplicationTests {
 
     @Test
     void givenSessionCreated_thenPlayerReceivedSessionId(
-        Player player,
+        QueuingPlayer player,
         Identifiers identifiers,
         WsClient client
     ) {
@@ -66,5 +72,29 @@ final class ApplicationTests {
             assertThat(player.isConnected()).isFalse();
             assertThat(player.sessionId()).isEqualTo(sessionId);
         });
+    }
+
+    @Test
+    void givenSession_thenPlayerCommandReceived(
+        SessionPlayer player,
+        Identifiers identifiers,
+        WsClient client
+    ) {
+        client.connect("/session", player);
+        waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
+        player.sendConnectCommand(identifiers.next());
+        waitUntilAsserted(() -> assertThat(CORE_MODULE.players()).containsExactly(player.id()));
+        CORE_MODULE.sendEvent(player.id(), new SessionEndedEvent(player.id()));
+        waitUntilAsserted(
+            () -> assertThat(player.event())
+                      .isEqualTo(
+                          EventResponse.newBuilder()
+                              .setSessionEndedEvent(
+                                  SessionEndedEventResponse.newBuilder()
+                                      .setWinnerId(player.id().toString())
+                              )
+                              .build()
+                      )
+        );
     }
 }

@@ -1,5 +1,6 @@
 package com.github.maximtereshchenko.aster.queue;
 
+import com.github.maximtereshchenko.aster.FakeAsterCoreModule;
 import com.github.maximtereshchenko.aster.queue.api.AsterQueueModule;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

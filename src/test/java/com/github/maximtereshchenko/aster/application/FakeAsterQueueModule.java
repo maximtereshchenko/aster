@@ -2,15 +2,15 @@ package com.github.maximtereshchenko.aster.application;
 
 import com.github.maximtereshchenko.aster.queue.api.AsterQueueModule;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 final class FakeAsterQueueModule implements AsterQueueModule {
 
-    private final Map<UUID, Consumer<UUID>> players = new ConcurrentHashMap<>();
+    private final Map<UUID, Consumer<UUID>> players = new HashMap<>();
 
     @Override
     public void createSessions() {

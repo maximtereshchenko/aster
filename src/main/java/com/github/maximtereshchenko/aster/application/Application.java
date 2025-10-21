@@ -1,5 +1,6 @@
 package com.github.maximtereshchenko.aster.application;
 
+import com.github.maximtereshchenko.aster.core.api.AsterCoreModule;
 import com.github.maximtereshchenko.aster.core.api.port.Approved;
 import com.github.maximtereshchenko.aster.core.domain.AsterCoreFacade;
 import com.github.maximtereshchenko.aster.queue.api.AsterQueueModule;
@@ -20,20 +21,18 @@ final class Application {
     }
 
     void start() {
-        var asterQueueModule = asterQueueModule();
-        startServer(routing(asterQueueModule));
+        var asterCoreModule = new AsterCoreFacade((asterCommand, state) -> new Approved());
+        var asterQueueModule = new AsterQueueFacade(asterCoreModule);
+        startServer(routing(asterQueueModule, asterCoreModule));
         scheduleCreateSessions(asterQueueModule);
     }
 
-    private AsterQueueFacade asterQueueModule() {
-        return new AsterQueueFacade(
-            new AsterCoreFacade(((asterCommand, state) -> new Approved()))
-        );
-    }
-
-    private WsRouting.Builder routing(AsterQueueModule asterQueueModule) {
+    private WsRouting.Builder routing(
+        AsterQueueModule asterQueueModule,
+        AsterCoreModule asterCoreModule
+    ) {
         var routing = WsRouting.builder();
-        new RoutingConfiguration(asterQueueModule).apply(routing);
+        new RoutingConfiguration(asterQueueModule, asterCoreModule).apply(routing);
         return routing;
     }
 

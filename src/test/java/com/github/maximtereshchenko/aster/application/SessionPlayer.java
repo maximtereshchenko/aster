@@ -1,10 +1,10 @@
 package com.github.maximtereshchenko.aster.application;
 
-import com.github.maximtereshchenko.aster.queue.generated.QueueRequest;
-import com.github.maximtereshchenko.aster.queue.generated.SessionCreatedResponse;
+import com.github.maximtereshchenko.aster.core.generated.CommandRequest;
+import com.github.maximtereshchenko.aster.core.generated.ConnectCommandRequest;
+import com.github.maximtereshchenko.aster.core.generated.EventResponse;
 import com.google.protobuf.InvalidProtocolBufferException;
 import io.helidon.common.buffers.BufferData;
-import io.helidon.websocket.WsCloseCodes;
 import io.helidon.websocket.WsListener;
 import io.helidon.websocket.WsSession;
 
@@ -12,27 +12,22 @@ import java.io.UncheckedIOException;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
-final class Player implements WsListener {
+final class SessionPlayer implements WsListener {
 
     private final UUID id;
     private final AtomicReference<WsSession> session;
-    private final AtomicReference<UUID> sessionId;
+    private final AtomicReference<EventResponse> event;
 
-    Player(UUID id) {
+    SessionPlayer(UUID id) {
         this.id = id;
         this.session = new AtomicReference<>();
-        this.sessionId = new AtomicReference<>();
+        this.event = new AtomicReference<>();
     }
 
     @Override
     public void onMessage(WsSession session, BufferData buffer, boolean last) {
         try {
-            sessionId.set(
-                UUID.fromString(
-                    SessionCreatedResponse.parseFrom(buffer.readBytes())
-                        .getSessionId()
-                )
-            );
+            event.set(EventResponse.parseFrom(buffer.readBytes()));
         } catch (InvalidProtocolBufferException e) {
             throw new UncheckedIOException(e);
         }
@@ -52,29 +47,29 @@ final class Player implements WsListener {
         return id;
     }
 
-    void queue() {
+    boolean isConnected() {
+        return session.get() != null;
+    }
+
+    EventResponse event() {
+        return event.get();
+    }
+
+    void sendConnectCommand(UUID sessionId) {
         session.get()
             .send(
                 BufferData.create(
-                    QueueRequest.newBuilder()
-                        .setPlayerId(id.toString())
+                    CommandRequest.newBuilder()
+                        .setConnectCommand(
+                            ConnectCommandRequest.newBuilder()
+                                .setSessionId(sessionId.toString())
+                                .setPlayerId(id.toString())
+                                .build()
+                        )
                         .build()
                         .toByteArray()
                 ),
                 true
             );
-    }
-
-    void dequeue() {
-        session.get()
-            .close(WsCloseCodes.NORMAL_CLOSE, "");
-    }
-
-    boolean isConnected() {
-        return session.get() != null;
-    }
-
-    UUID sessionId() {
-        return sessionId.get();
     }
 }
