@@ -43,7 +43,9 @@ message CommandRejectedEventResponse {
   string reason = 2;
 }
 
-message SessionStartedEventResponse {}
+message SessionStartedEventResponse {
+  string opponentId = 1;
+}
 
 message TurnStartedEventResponse {
   string playerId= 1;

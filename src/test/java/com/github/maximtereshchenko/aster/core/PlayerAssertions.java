@@ -10,11 +10,6 @@ final class PlayerAssertions extends AbstractAssert<PlayerAssertions, Player> {
         super(player, PlayerAssertions.class);
     }
 
-    PlayerAssertions receivedEvents(EventBuilder eventBuilder) {
-        receivedEvents(eventBuilder.build(actual().id()));
-        return myself;
-    }
-
     void receivedEvents(AsterEvent... events) {
         Assertions.assertThat(actual().events()).containsExactly(events);
     }

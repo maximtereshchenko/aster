@@ -6,6 +6,7 @@
     <h2>Waiting for players...</h2>
   }
   @case ("RUNNING") {
+    <h1>Opponent ID: {{ state.opponentId }}</h1>
     <h2>
       @if (state.activePlayerId === playerId()) {
         It is your turn

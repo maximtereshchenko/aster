@@ -1,3 +1,5 @@
 package com.github.maximtereshchenko.aster.core.api.event;
 
-public record SessionStartedEvent() implements AsterEvent {}
+import java.util.UUID;
+
+public record SessionStartedEvent(UUID opponentId) implements AsterEvent {}

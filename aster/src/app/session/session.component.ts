@@ -15,7 +15,12 @@ import { Router } from '@angular/router';
 
 export type State =
   | { type: 'PENDING' }
-  | { type: 'RUNNING'; activePlayerId: string; tiles: (string | null)[][] }
+  | {
+      type: 'RUNNING';
+      opponentId: string;
+      activePlayerId: string;
+      tiles: (string | null)[][];
+    }
   | { type: 'ENDED'; winnerId?: string };
 
 @Component({
@@ -93,6 +98,7 @@ export class SessionComponent implements OnInit {
       case 'sessionStartedEvent': {
         this.state.set({
           type: 'RUNNING',
+          opponentId: event.sessionStartedEvent.opponentId,
           activePlayerId: '',
           tiles: [
             [null, null, null],

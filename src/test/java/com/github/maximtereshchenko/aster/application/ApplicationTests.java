@@ -86,13 +86,15 @@ final class ApplicationTests {
         waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
         player.sendConnectCommand(identifiers.next());
         waitUntilAsserted(() -> assertThat(CORE_MODULE.players()).containsExactly(player.id()));
-        CORE_MODULE.sendEvent(player.id(), new SessionStartedEvent());
+        var opponentId = identifiers.next();
+        CORE_MODULE.sendEvent(player.id(), new SessionStartedEvent(opponentId));
         waitUntilAsserted(
             () -> assertThat(player.event())
                       .isEqualTo(
                           EventResponse.newBuilder()
                               .setSessionStartedEvent(
                                   SessionStartedEventResponse.newBuilder()
+                                      .setOpponentId(opponentId.toString())
                                       .build()
                               )
                               .build()

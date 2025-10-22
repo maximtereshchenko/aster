@@ -61,13 +61,7 @@ final class AsterCoreModuleTests {
         @Test
         void givenSinglePlayerReady_thenSessionNotStarted(Session session) {
             session.firstPlayer().submitReadiness();
-            waitUntilAsserted(
-                Duration.ofMillis(100),
-                () -> {
-                    assertThat(session.firstPlayer()).receivedNoEvents();
-                    assertThat(session.secondPlayer()).receivedNoEvents();
-                }
-            );
+            waitUntilAsserted(Duration.ofMillis(100), () -> assertThat(session).sentNoEvents());
         }
 
         @Test
@@ -77,10 +71,7 @@ final class AsterCoreModuleTests {
             var eventBuilder = new EventBuilder(session.id())
                                    .withSessionStarted()
                                    .withTurnStarted(session.firstPlayer().id());
-            waitUntilAsserted(() -> {
-                assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
-                assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
-            });
+            waitUntilAsserted(() -> assertThat(session).sentEvents(eventBuilder));
         }
     }
 
@@ -148,10 +139,7 @@ final class AsterCoreModuleTests {
                                    .withTurnStarted(session.firstPlayer().id())
                                    .withTileMarked(session.firstPlayer().id(), 0, 0)
                                    .withTurnStarted(session.secondPlayer().id());
-            waitUntilAsserted(() -> {
-                assertThat(session.firstPlayer()).receivedEvents(eventBuilder);
-                assertThat(session.secondPlayer()).receivedEvents(eventBuilder);
-            });
+            waitUntilAsserted(() -> assertThat(session).sentEvents(eventBuilder));
         }
 
         @ParameterizedTest
@@ -160,10 +148,9 @@ final class AsterCoreModuleTests {
             session.firstPlayer().submitReadiness();
             session.secondPlayer().submitReadiness();
             var eventBuilder = eventBuilder(tiles, session);
-            waitUntilAsserted(() -> {
-                assertThat(session.firstPlayer()).receivedEvents(eventBuilder).isDisconnected();
-                assertThat(session.secondPlayer()).receivedEvents(eventBuilder).isDisconnected();
-            });
+            waitUntilAsserted(
+                () -> assertThat(session).sentEvents(eventBuilder).hasDisconnectedPlayers()
+            );
         }
 
         @Test
@@ -200,10 +187,9 @@ final class AsterCoreModuleTests {
                                    .withTurnStarted(session.firstPlayer().id())
                                    .withTileMarked(session.firstPlayer().id(), 2, 1)
                                    .withSessionEnded();
-            waitUntilAsserted(() -> {
-                assertThat(session.firstPlayer()).receivedEvents(eventBuilder).isDisconnected();
-                assertThat(session.secondPlayer()).receivedEvents(eventBuilder).isDisconnected();
-            });
+            waitUntilAsserted(
+                () -> assertThat(session).sentEvents(eventBuilder).hasDisconnectedPlayers()
+            );
         }
 
         private EventBuilder eventBuilder(List<List<Integer>> tiles, Session session) {

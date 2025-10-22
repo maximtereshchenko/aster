@@ -22,28 +22,28 @@ final class EventBuilder {
     }
 
     EventBuilder withSessionStarted() {
-        return with(playerId -> new SessionStartedEvent());
+        return with(SessionStartedEvent::new);
     }
 
     EventBuilder withTurnStarted(UUID activePlayerId) {
-        return with(playerId -> new TurnStartedEvent(activePlayerId));
+        return with(opponentId -> new TurnStartedEvent(activePlayerId));
     }
 
     EventBuilder withTileMarked(UUID actorId, int row, int column) {
-        return with(playerId -> new TileMarkedEvent(actorId, row, column));
+        return with(opponentId -> new TileMarkedEvent(actorId, row, column));
     }
 
     EventBuilder withSessionEnded(UUID winnerId) {
-        return with(playerId -> new SessionEndedEvent(winnerId));
+        return with(opponentId -> new SessionEndedEvent(winnerId));
     }
 
     EventBuilder withSessionEnded() {
-        return with(playerId -> new SessionEndedEvent());
+        return with(opponentId -> new SessionEndedEvent());
     }
 
-    AsterEvent[] build(UUID playerId) {
+    AsterEvent[] build(UUID opponentId) {
         return events.stream()
-                   .map(event -> event.apply(playerId))
+                   .map(event -> event.apply(opponentId))
                    .toArray(AsterEvent[]::new);
     }
 
