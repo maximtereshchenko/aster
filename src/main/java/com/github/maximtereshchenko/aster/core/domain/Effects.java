@@ -16,8 +16,9 @@ final class Effects {
         queue.add(event);
         while (!queue.isEmpty()) {
             var next = queue.remove();
-            for (var effect : registered) {
-                current = effect.state(next, current, queue::add);
+            //TODO ConcurrentModificationException
+            for (var i = 0; i < registered.size(); i++) {
+                current = registered.get(i).state(next, current, queue::add);
             }
         }
         return current;

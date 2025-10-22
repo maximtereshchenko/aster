@@ -1,0 +1,46 @@
+<h1>Player ID: {{ playerId() }}</h1>
+<h1>Session ID: {{ sessionId() }}</h1>
+@let state = this.state();
+@switch (state.type) {
+  @case ("PENDING") {
+    <h2>Waiting for players...</h2>
+  }
+  @case ("RUNNING") {
+    <h2>
+      @if (state.activePlayerId === playerId()) {
+        It is your turn
+      } @else {
+        It is opponent's turn
+      }
+    </h2>
+    <div>
+      @for (row of state.tiles; track $index) {
+        @let rowIndex = $index;
+        <div>
+          @for (tile of row; track $index) {
+            <button (click)="sendMarkTileCommand(rowIndex, $index)">
+              @if (tile === playerId()) {
+                X
+              } @else if (tile === null) {
+                _
+              } @else {
+                O
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+  @case ("ENDED") {
+    <h2>
+      You
+      @if (state.winnerId === playerId()) {
+        won
+      } @else {
+        lose
+      }
+    </h2>
+    <button (click)="navigateToQueue()">Back</button>
+  }
+}

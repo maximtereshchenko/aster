@@ -1,0 +1,10 @@
+@switch (state) {
+  @case ("STANDBY") {
+    <h1>Player ID: {{ playerId }}</h1>
+    <button (click)="queue()">Play</button>
+  }
+  @case ("QUEUED") {
+    <h1>Waiting for a session...</h1>
+    <button (click)="dequeue()">Cancel</button>
+  }
+}

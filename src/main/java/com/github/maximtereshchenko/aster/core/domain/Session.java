@@ -45,6 +45,7 @@ final class Session {
     }
 
     private void execute(AsterCommand asterCommand) {
+        //TODO Exceptions
         state = effects.state(
             switch (guard.approval(asterCommand, state)) {
                 case Approved() -> new CommandApproved(asterCommand);
