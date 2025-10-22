@@ -34,11 +34,12 @@
   }
   @case ("ENDED") {
     <h2>
-      You
-      @if (state.winnerId === playerId()) {
-        won
+      @if (state.winnerId === undefined) {
+        It's a draw
+      } @else if (state.winnerId === playerId()) {
+        You won
       } @else {
-        lose
+        You lose
       }
     </h2>
     <button (click)="navigateToQueue()">Back</button>

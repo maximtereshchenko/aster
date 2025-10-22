@@ -3,8 +3,10 @@ package com.github.maximtereshchenko.aster.application;
 import com.github.maximtereshchenko.aster.FakeAsterCoreModule;
 import com.github.maximtereshchenko.aster.Identifiers;
 import com.github.maximtereshchenko.aster.core.api.event.SessionEndedEvent;
+import com.github.maximtereshchenko.aster.core.api.event.SessionStartedEvent;
 import com.github.maximtereshchenko.aster.core.generated.EventResponse;
 import com.github.maximtereshchenko.aster.core.generated.SessionEndedEventResponse;
+import com.github.maximtereshchenko.aster.core.generated.SessionStartedEventResponse;
 import io.helidon.webclient.websocket.WsClient;
 import io.helidon.webserver.testing.junit5.ServerTest;
 import io.helidon.webserver.testing.junit5.SetUpRoute;
@@ -84,14 +86,38 @@ final class ApplicationTests {
         waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
         player.sendConnectCommand(identifiers.next());
         waitUntilAsserted(() -> assertThat(CORE_MODULE.players()).containsExactly(player.id()));
-        CORE_MODULE.sendEvent(player.id(), new SessionEndedEvent(player.id()));
+        CORE_MODULE.sendEvent(player.id(), new SessionStartedEvent());
+        waitUntilAsserted(
+            () -> assertThat(player.event())
+                      .isEqualTo(
+                          EventResponse.newBuilder()
+                              .setSessionStartedEvent(
+                                  SessionStartedEventResponse.newBuilder()
+                                      .build()
+                              )
+                              .build()
+                      )
+        );
+    }
+
+    @Test
+    void givenNoWinner_thenSessionEndedEventWithoutWinner(
+        SessionPlayer player,
+        Identifiers identifiers,
+        WsClient client
+    ) {
+        client.connect("/session", player);
+        waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
+        player.sendConnectCommand(identifiers.next());
+        waitUntilAsserted(() -> assertThat(CORE_MODULE.players()).containsExactly(player.id()));
+        CORE_MODULE.sendEvent(player.id(), new SessionEndedEvent());
         waitUntilAsserted(
             () -> assertThat(player.event())
                       .isEqualTo(
                           EventResponse.newBuilder()
                               .setSessionEndedEvent(
                                   SessionEndedEventResponse.newBuilder()
-                                      .setWinnerId(player.id().toString())
+                                      .build()
                               )
                               .build()
                       )

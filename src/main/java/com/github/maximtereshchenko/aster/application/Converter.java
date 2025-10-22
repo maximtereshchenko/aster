@@ -3,9 +3,11 @@ package com.github.maximtereshchenko.aster.application;
 import com.github.maximtereshchenko.aster.core.api.command.*;
 import com.github.maximtereshchenko.aster.core.api.event.*;
 import com.github.maximtereshchenko.aster.core.generated.*;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Mapper
@@ -38,10 +40,12 @@ abstract class Converter {
         return eventResponse.build();
     }
 
-    final String string(Optional<UUID> optional) {
-        return optional
-                   .map(UUID::toString)
-                   .orElse(null);
+    @AfterMapping
+    void winnerId(
+        @MappingTarget SessionEndedEventResponse.Builder response,
+        SessionEndedEvent event
+    ) {
+        event.winnerId().map(UUID::toString).ifPresent(response::setWinnerId);
     }
 
     abstract ConnectCommand connectCommand(
@@ -55,6 +59,7 @@ abstract class Converter {
 
     abstract CommandRejectedEventResponse commandRejectedEventResponse(CommandRejectedEvent event);
 
+    @Mapping(target = "winnerId", ignore = true)
     abstract SessionEndedEventResponse sessionEndedEventResponse(SessionEndedEvent event);
 
     abstract SessionStartedEventResponse sessionStartedEventResponse(SessionStartedEvent event);
