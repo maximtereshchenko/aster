@@ -41,7 +41,7 @@ final class AsterCoreExtension implements ParameterResolver {
         var sessionId = identifiers.next();
         var firstPlayerId = identifiers.next();
         var secondPlayerId = identifiers.next();
-        var module = new AsterCoreFacade(guard);
+        var module = new AsterCoreFacade(guard, throwable -> {});
         module.createSession(sessionId, firstPlayerId, secondPlayerId);
         var first = new Player(sessionId, firstPlayerId, module);
         var second = new Player(sessionId, secondPlayerId, module);

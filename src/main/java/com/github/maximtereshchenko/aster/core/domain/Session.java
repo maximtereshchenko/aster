@@ -8,25 +8,28 @@ import com.github.maximtereshchenko.aster.core.api.state.SessionState;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ThreadFactory;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 final class Session {
 
     private final Guard guard;
     private final Effects effects;
-    private final ScheduledExecutorService scheduler;
+    private final ExecutorService scheduler;
     private SessionState state;
 
     Session(
         Guard guard,
         List<UUID> playerIds,
-        RemoveEndedSession removeEndedSession
+        Consumer<Throwable> exceptionHandler,
+        Runnable onEnd
     ) {
         this.guard = guard;
         this.effects = new Effects();
-        this.scheduler = Executors.newSingleThreadScheduledExecutor();
+        this.scheduler = Executors.newSingleThreadExecutor(threadFactory(exceptionHandler, onEnd));
         this.state = new SessionState(playerIds);
         Stream.of(
                 new RegisterBroadcasting(effects),
@@ -35,17 +38,25 @@ final class Session {
                 new StartSession(),
                 new WinCondition(),
                 new ChooseActivePlayer(),
-                removeEndedSession
+                new OnSessionEndSideEffect(onEnd)
             )
             .forEach(effects::register);
     }
 
     void submit(AsterCommand asterCommand) {
-        scheduler.submit(() -> execute(asterCommand));
+        scheduler.execute(() -> execute(asterCommand));
+    }
+
+    private ThreadFactory threadFactory(Consumer<Throwable> exceptionHandler, Runnable onEnd) {
+        return Thread.ofVirtual()
+                   .uncaughtExceptionHandler((thread, throwable) -> {
+                       exceptionHandler.accept(throwable);
+                       onEnd.run();
+                   })
+                   .factory();
     }
 
     private void execute(AsterCommand asterCommand) {
-        //TODO Exceptions
         state = effects.state(
             switch (guard.approval(asterCommand, state)) {
                 case Approved() -> new CommandApproved(asterCommand);

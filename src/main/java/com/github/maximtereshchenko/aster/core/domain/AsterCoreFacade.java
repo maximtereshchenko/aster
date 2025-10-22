@@ -8,14 +8,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 public final class AsterCoreFacade implements AsterCoreModule {
 
     private final Guard guard;
+    private final Consumer<Throwable> exceptionHandler;
     private final Map<UUID, Session> sessions;
 
-    public AsterCoreFacade(Guard guard) {
+    public AsterCoreFacade(Guard guard, Consumer<Throwable> exceptionHandler) {
         this.guard = guard;
+        this.exceptionHandler = exceptionHandler;
         this.sessions = new ConcurrentHashMap<>();
     }
 
@@ -26,7 +29,8 @@ public final class AsterCoreFacade implements AsterCoreModule {
             new Session(
                 guard,
                 List.of(firstPlayerId, secondPlayerId),
-                new RemoveEndedSession(sessionId, sessions)
+                exceptionHandler,
+                () -> sessions.remove(sessionId)
             )
         );
     }
