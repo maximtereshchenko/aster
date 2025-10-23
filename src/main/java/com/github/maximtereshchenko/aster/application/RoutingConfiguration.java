@@ -16,6 +16,9 @@ final class RoutingConfiguration {
 
     void apply(WsRouting.Builder builder) {
         builder.endpoint("/queue", new QueueListener(asterQueueModule))
-            .endpoint("/session", new SessionListener(asterCoreModule, new ConverterImpl()));
+            .endpoint(
+                "/session",
+                new SessionListener(asterCoreModule, new ProtobufConverterImpl())
+            );
     }
 }

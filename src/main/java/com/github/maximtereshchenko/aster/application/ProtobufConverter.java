@@ -11,7 +11,7 @@ import org.mapstruct.MappingTarget;
 import java.util.UUID;
 
 @Mapper
-abstract class Converter {
+abstract class ProtobufConverter {
 
     final AsterCommand asterCommand(CommandRequest request, Connection connection) {
         return switch (request.getPayloadCase()) {

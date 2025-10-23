@@ -9,11 +9,11 @@ import io.helidon.websocket.WsSession;
 final class WebsocketConnection implements Connection {
 
     private final WsSession session;
-    private final Converter converter;
+    private final ProtobufConverter protobufConverter;
 
-    WebsocketConnection(WsSession session, Converter converter) {
+    WebsocketConnection(WsSession session, ProtobufConverter protobufConverter) {
         this.session = session;
-        this.converter = converter;
+        this.protobufConverter = protobufConverter;
     }
 
     @Override
@@ -24,7 +24,7 @@ final class WebsocketConnection implements Connection {
     @Override
     public void accept(AsterEvent asterEvent) {
         session.send(
-            BufferData.create(converter.eventResponse(asterEvent).toByteArray()),
+            BufferData.create(protobufConverter.eventResponse(asterEvent).toByteArray()),
             true
         );
     }

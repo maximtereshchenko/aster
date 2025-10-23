@@ -11,6 +11,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <mapstruct.version>1.6.3</mapstruct.version>
+        <polyglot.version>25.0.1</polyglot.version>
         <generated-proto-sources>${project.build.directory}/generated-proto-sources</generated-proto-sources>
     </properties>
 
@@ -43,6 +44,17 @@
         <dependency>
             <groupId>com.google.protobuf</groupId>
             <artifactId>protobuf-java</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>polyglot</artifactId>
+            <version>${polyglot.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>js</artifactId>
+            <version>${polyglot.version}</version>
+            <type>pom</type>
         </dependency>
         <dependency>
             <groupId>io.helidon.webserver</groupId>

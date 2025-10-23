@@ -11,21 +11,21 @@ import java.io.UncheckedIOException;
 
 final class SessionListener implements WsListener {
 
-    private final AsterCoreModule module;
-    private final Converter converter;
+    private final AsterCoreModule asterCoreModule;
+    private final ProtobufConverter protobufConverter;
 
-    SessionListener(AsterCoreModule module, Converter converter) {
-        this.module = module;
-        this.converter = converter;
+    SessionListener(AsterCoreModule asterCoreModule, ProtobufConverter protobufConverter) {
+        this.asterCoreModule = asterCoreModule;
+        this.protobufConverter = protobufConverter;
     }
 
     @Override
     public void onMessage(WsSession session, BufferData buffer, boolean last) {
         try {
-            module.execute(
-                converter.asterCommand(
+            asterCoreModule.execute(
+                protobufConverter.asterCommand(
                     CommandRequest.parseFrom(buffer.readBytes()),
-                    new WebsocketConnection(session, converter)
+                    new WebsocketConnection(session, protobufConverter)
                 )
             );
         } catch (InvalidProtocolBufferException e) {
