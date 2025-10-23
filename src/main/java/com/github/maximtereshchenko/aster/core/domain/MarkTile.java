@@ -1,8 +1,7 @@
 package com.github.maximtereshchenko.aster.core.domain;
 
 import com.github.maximtereshchenko.aster.core.api.command.MarkTileCommand;
-import com.github.maximtereshchenko.aster.core.api.state.MarkedTile;
-import com.github.maximtereshchenko.aster.core.api.state.SessionState;
+import com.github.maximtereshchenko.aster.core.api.port.MarkedTileProjection;
 
 import java.util.function.Consumer;
 
@@ -14,7 +13,7 @@ final class MarkTile implements Effect {
                 command instanceof MarkTileCommand markTileCommand) {
             publisher.accept(new TileMarked(markTileCommand));
             return state.withTile(
-                new MarkedTile(
+                new MarkedTileProjection(
                     markTileCommand.row(),
                     markTileCommand.column(),
                     markTileCommand.playerId()

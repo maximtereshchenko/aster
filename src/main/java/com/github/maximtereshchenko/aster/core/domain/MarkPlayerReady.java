@@ -1,8 +1,6 @@
 package com.github.maximtereshchenko.aster.core.domain;
 
 import com.github.maximtereshchenko.aster.core.api.command.SubmitReadinessCommand;
-import com.github.maximtereshchenko.aster.core.api.state.PlayerStatus;
-import com.github.maximtereshchenko.aster.core.api.state.SessionState;
 
 import java.util.function.Consumer;
 

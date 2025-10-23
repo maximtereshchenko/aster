@@ -1,8 +1,7 @@
 package com.github.maximtereshchenko.aster.core.domain;
 
-import com.github.maximtereshchenko.aster.core.api.state.MarkedTile;
-import com.github.maximtereshchenko.aster.core.api.state.SessionState;
-import com.github.maximtereshchenko.aster.core.api.state.SessionStatus;
+import com.github.maximtereshchenko.aster.core.api.port.MarkedTileProjection;
+import com.github.maximtereshchenko.aster.core.api.port.SessionStatus;
 
 import java.util.List;
 import java.util.UUID;
@@ -28,8 +27,8 @@ final class WinCondition implements Effect {
     }
 
     private boolean isWinner(SessionState state, UUID playerId) {
-        return anyGroupMarked(state, MarkedTile::row, playerId) ||
-                   anyGroupMarked(state, MarkedTile::column, playerId) ||
+        return anyGroupMarked(state, MarkedTileProjection::row, playerId) ||
+                   anyGroupMarked(state, MarkedTileProjection::column, playerId) ||
                    allMarked(
                        state.tilesFiltered(markedTile -> markedTile.row() == markedTile.column()),
                        playerId
@@ -44,7 +43,7 @@ final class WinCondition implements Effect {
 
     private boolean anyGroupMarked(
         SessionState state,
-        ToIntFunction<MarkedTile> function,
+        ToIntFunction<MarkedTileProjection> function,
         UUID playerId
     ) {
         return state.tilesGroupedBy(function)

@@ -4,7 +4,6 @@ import com.github.maximtereshchenko.aster.core.api.command.AsterCommand;
 import com.github.maximtereshchenko.aster.core.api.port.Approved;
 import com.github.maximtereshchenko.aster.core.api.port.Guard;
 import com.github.maximtereshchenko.aster.core.api.port.Rejected;
-import com.github.maximtereshchenko.aster.core.api.state.SessionState;
 
 import java.util.List;
 import java.util.UUID;
@@ -58,7 +57,7 @@ final class Session {
 
     private void execute(AsterCommand asterCommand) {
         state = effects.state(
-            switch (guard.approval(asterCommand, state)) {
+            switch (guard.approval(asterCommand, state.projection())) {
                 case Approved() -> new CommandApproved(asterCommand);
                 case Rejected(var reason) -> new CommandRejected(asterCommand, reason);
             },

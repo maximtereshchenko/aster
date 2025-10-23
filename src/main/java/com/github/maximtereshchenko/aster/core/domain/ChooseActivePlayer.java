@@ -1,8 +1,6 @@
 package com.github.maximtereshchenko.aster.core.domain;
 
-import com.github.maximtereshchenko.aster.core.api.state.PlayerStatus;
-import com.github.maximtereshchenko.aster.core.api.state.SessionState;
-import com.github.maximtereshchenko.aster.core.api.state.SessionStatus;
+import com.github.maximtereshchenko.aster.core.api.port.SessionStatus;
 
 import java.util.function.Consumer;
 
@@ -21,7 +19,7 @@ final class ChooseActivePlayer implements Effect {
                                      .get(nextActivePlayerIndex(state, activePlayerIndex))
                                      .id();
         publisher.accept(new TurnStarted(nextActivePlayerId));
-        return state.withPlayerStatus(activePlayerIndex, PlayerStatus.NON_ACTIVE)
+        return state.withNonActivePlayer(activePlayerIndex)
                    .withPlayerStatus(nextActivePlayerId, PlayerStatus.ACTIVE);
     }
 

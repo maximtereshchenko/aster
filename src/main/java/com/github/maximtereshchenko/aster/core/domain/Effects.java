@@ -1,7 +1,5 @@
 package com.github.maximtereshchenko.aster.core.domain;
 
-import com.github.maximtereshchenko.aster.core.api.state.SessionState;
-
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;

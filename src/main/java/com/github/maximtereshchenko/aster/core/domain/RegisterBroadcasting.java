@@ -1,7 +1,6 @@
 package com.github.maximtereshchenko.aster.core.domain;
 
 import com.github.maximtereshchenko.aster.core.api.command.ConnectCommand;
-import com.github.maximtereshchenko.aster.core.api.state.SessionState;
 
 import java.util.function.Consumer;
 

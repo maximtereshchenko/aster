@@ -2,8 +2,6 @@ package com.github.maximtereshchenko.aster.core.domain;
 
 import com.github.maximtereshchenko.aster.core.api.command.Connection;
 import com.github.maximtereshchenko.aster.core.api.event.*;
-import com.github.maximtereshchenko.aster.core.api.state.Player;
-import com.github.maximtereshchenko.aster.core.api.state.SessionState;
 
 import java.util.UUID;
 import java.util.function.Consumer;

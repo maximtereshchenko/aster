@@ -1,4 +1,4 @@
-package com.github.maximtereshchenko.aster.core.api.state;
+package com.github.maximtereshchenko.aster.core.api.port;
 
 public enum SessionStatus {
 

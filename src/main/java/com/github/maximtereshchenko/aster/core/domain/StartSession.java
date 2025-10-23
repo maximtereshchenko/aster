@@ -1,9 +1,6 @@
 package com.github.maximtereshchenko.aster.core.domain;
 
-import com.github.maximtereshchenko.aster.core.api.state.Player;
-import com.github.maximtereshchenko.aster.core.api.state.PlayerStatus;
-import com.github.maximtereshchenko.aster.core.api.state.SessionState;
-import com.github.maximtereshchenko.aster.core.api.state.SessionStatus;
+import com.github.maximtereshchenko.aster.core.api.port.SessionStatus;
 
 import java.util.UUID;
 import java.util.function.Consumer;
