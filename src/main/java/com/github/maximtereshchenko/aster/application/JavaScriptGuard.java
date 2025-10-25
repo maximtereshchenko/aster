@@ -5,6 +5,7 @@ import com.github.maximtereshchenko.aster.core.api.port.*;
 import org.graalvm.polyglot.Context;
 import org.graalvm.polyglot.HostAccess;
 import org.graalvm.polyglot.Source;
+import org.graalvm.polyglot.io.IOAccess;
 
 final class JavaScriptGuard implements Guard {
 
@@ -24,6 +25,7 @@ final class JavaScriptGuard implements Guard {
                                   .allowArrayAccess(true)
                                   .build()
                           )
+                          .allowIO(IOAccess.ALL)
                           .build();
         context.eval(source);
         return new JavaScriptGuard(context, javaScriptConverter);

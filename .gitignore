@@ -1,3 +1,9 @@
 .idea
 target
 generated
+dist
+node_modules
+.angular
+.vscode
+.DS_Store
+.protoc

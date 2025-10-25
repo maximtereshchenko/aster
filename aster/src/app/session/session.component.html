@@ -1,32 +1,26 @@
 <h1>Player ID: {{ playerId() }}</h1>
 <h1>Session ID: {{ sessionId() }}</h1>
-@let state = this.state();
-@switch (state.type) {
+@let sessionState = this.sessionState();
+@switch (sessionState.type) {
   @case ("PENDING") {
     <h2>Waiting for players...</h2>
   }
   @case ("RUNNING") {
-    <h1>Opponent ID: {{ state.opponentId }}</h1>
+    <h1>Opponent ID: {{ sessionState.opponentId }}</h1>
     <h2>
-      @if (state.activePlayerId === playerId()) {
+      @if (sessionState.state.activePlayerId === playerId()) {
         It is your turn
       } @else {
         It is opponent's turn
       }
     </h2>
     <div>
-      @for (row of state.tiles; track $index) {
-        @let rowIndex = $index;
+      @for (row of [0, 1, 2]; track $index) {
         <div>
-          @for (tile of row; track $index) {
-            <button (click)="sendMarkTileCommand(rowIndex, $index)">
-              @if (tile === playerId()) {
-                X
-              } @else if (tile === null) {
-                _
-              } @else {
-                O
-              }
+          @for (column of [0, 1, 2]; track $index) {
+            @let command = markTileCommand(row, column);
+            <button [disabled]="!isApproved(command)" (click)="send(command)">
+              {{ label(row, column) }}
             </button>
           }
         </div>
@@ -35,9 +29,9 @@
   }
   @case ("ENDED") {
     <h2>
-      @if (state.winnerId === undefined) {
+      @if (sessionState.winnerId === undefined) {
         It's a draw
-      } @else if (state.winnerId === playerId()) {
+      } @else if (sessionState.winnerId === playerId()) {
         You won
       } @else {
         You lose

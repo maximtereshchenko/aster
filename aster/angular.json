@@ -25,7 +25,8 @@
               }
             ],
             "styles": ["src/styles.css"],
-            "scripts": []
+            "scripts": [],
+            "externalDependencies": ["/approval.js"]
           },
           "configurations": {
             "production": {

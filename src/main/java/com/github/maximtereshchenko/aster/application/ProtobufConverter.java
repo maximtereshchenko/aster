@@ -57,6 +57,7 @@ abstract class ProtobufConverter {
 
     abstract MarkTileCommand markTileCommand(MarkTileCommandRequest request);
 
+    //TODO map command
     abstract CommandRejectedEventResponse commandRejectedEventResponse(CommandRejectedEvent event);
 
     @Mapping(target = "winnerId", ignore = true)

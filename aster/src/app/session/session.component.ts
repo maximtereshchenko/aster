@@ -12,16 +12,7 @@ import { CommandRequest, EventResponse } from '../generated/session';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 import { Router } from '@angular/router';
-
-export type State =
-  | { type: 'PENDING' }
-  | {
-      type: 'RUNNING';
-      opponentId: string;
-      activePlayerId: string;
-      tiles: (string | null)[][];
-    }
-  | { type: 'ENDED'; winnerId?: string };
+import approval, { Command, SessionState } from '/approval.js';
 
 @Component({
   selector: 'session',
@@ -31,7 +22,7 @@ export type State =
 export class SessionComponent implements OnInit {
   sessionId = input.required<string>();
   playerId = input.required<string>();
-  state = signal<State>({ type: 'PENDING' });
+  sessionState = signal<SessionState>({ type: 'PENDING' });
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
   private webSocket = webSocket<Uint8Array>({
@@ -72,17 +63,30 @@ export class SessionComponent implements OnInit {
     );
   }
 
-  protected sendMarkTileCommand(row: number, column: number) {
+  protected isApproved(command: Command): boolean {
+    const sessionState = this.sessionState();
+    if (sessionState.type !== 'RUNNING') {
+      return false;
+    }
+    return approval(command, sessionState.state).type === 'Approved';
+  }
+
+  protected markTileCommand(row: number, column: number): Command {
+    return {
+      type: 'MarkTileCommand',
+      sessionId: this.sessionId(),
+      playerId: this.playerId(),
+      row: row,
+      column: column,
+    };
+  }
+
+  protected send(command: Command) {
     this.webSocket.next(
       CommandRequest.toBinary({
         payload: {
           oneofKind: 'markTileCommand',
-          markTileCommand: {
-            sessionId: this.sessionId(),
-            playerId: this.playerId(),
-            row: row,
-            column: column,
-          },
+          markTileCommand: command,
         },
       }),
     );
@@ -92,41 +96,59 @@ export class SessionComponent implements OnInit {
     this.router.navigate(['queue']);
   }
 
+  protected label(row: number, column: number): string {
+    const sessionState = this.sessionState();
+    if (sessionState.type !== 'RUNNING') {
+      return '';
+    }
+    const markedTile = sessionState.state.markedTiles.find(
+      (tile) => tile.row === row && tile.column === column,
+    );
+    if (markedTile === undefined) {
+      return '_';
+    }
+    if (markedTile.playerId === this.playerId()) {
+      return 'X';
+    }
+    return 'O';
+  }
+
   private onEvent(bytes: Uint8Array) {
     const event = EventResponse.fromBinary(bytes).payload;
     switch (event.oneofKind) {
       case 'sessionStartedEvent': {
-        this.state.set({
+        this.sessionState.set({
           type: 'RUNNING',
           opponentId: event.sessionStartedEvent.opponentId,
-          activePlayerId: '',
-          tiles: [
-            [null, null, null],
-            [null, null, null],
-            [null, null, null],
-          ],
+          state: {
+            status: 'ACTIVE',
+            markedTiles: [],
+          },
         });
         break;
       }
       case 'turnStartedEvent': {
-        const state = this.state();
-        if (state.type === 'RUNNING') {
-          state.activePlayerId = event.turnStartedEvent.playerId;
-          this.state.set(state);
+        const sessionState = this.sessionState();
+        if (sessionState.type === 'RUNNING') {
+          sessionState.state.activePlayerId = event.turnStartedEvent.playerId;
+          this.sessionState.set(sessionState);
         }
         break;
       }
       case 'tileMarkedEvent': {
-        const state = this.state();
-        if (state.type === 'RUNNING') {
-          state.tiles[event.tileMarkedEvent.row][event.tileMarkedEvent.column] =
-            event.tileMarkedEvent.playerId;
-          this.state.set(state);
+        const sessionState = this.sessionState();
+        if (sessionState.type === 'RUNNING') {
+          sessionState.state.markedTiles.push({
+            row: event.tileMarkedEvent.row,
+            column: event.tileMarkedEvent.column,
+            playerId: event.tileMarkedEvent.playerId,
+          });
+          this.sessionState.set(sessionState);
         }
         break;
       }
       case 'sessionEndedEvent': {
-        this.state.set({
+        this.sessionState.set({
           type: 'ENDED',
           winnerId: event.sessionEndedEvent.winnerId,
         });
