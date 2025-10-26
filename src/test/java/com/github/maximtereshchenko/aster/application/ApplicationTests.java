@@ -2,11 +2,11 @@ package com.github.maximtereshchenko.aster.application;
 
 import com.github.maximtereshchenko.aster.FakeAsterCoreModule;
 import com.github.maximtereshchenko.aster.Identifiers;
+import com.github.maximtereshchenko.aster.core.api.command.SubmitReadinessCommand;
+import com.github.maximtereshchenko.aster.core.api.event.CommandRejectedEvent;
 import com.github.maximtereshchenko.aster.core.api.event.SessionEndedEvent;
 import com.github.maximtereshchenko.aster.core.api.event.SessionStartedEvent;
-import com.github.maximtereshchenko.aster.core.generated.EventResponse;
-import com.github.maximtereshchenko.aster.core.generated.SessionEndedEventResponse;
-import com.github.maximtereshchenko.aster.core.generated.SessionStartedEventResponse;
+import com.github.maximtereshchenko.aster.core.generated.*;
 import io.helidon.webclient.websocket.WsClient;
 import io.helidon.webserver.testing.junit5.ServerTest;
 import io.helidon.webserver.testing.junit5.SetUpRoute;
@@ -138,5 +138,44 @@ final class ApplicationTests {
         waitUntilAsserted(() -> assertThat(CORE_MODULE.players()).containsExactly(player.id()));
         CORE_MODULE.disconnectPlayers();
         waitUntilAsserted(() -> assertThat(player.isConnected()).isFalse());
+    }
+
+    @Test
+    void givenCommandRejected_thenCommandRejectedEventContainsCommand(
+        SessionPlayer player,
+        Identifiers identifiers,
+        WsClient client
+    ) {
+        client.connect("/session", player);
+        waitUntilAsserted(() -> assertThat(player.isConnected()).isTrue());
+        var sessionId = identifiers.next();
+        player.sendConnectCommand(sessionId);
+        waitUntilAsserted(() -> assertThat(CORE_MODULE.players()).containsExactly(player.id()));
+        CORE_MODULE.sendEvent(
+            player.id(),
+            new CommandRejectedEvent(new SubmitReadinessCommand(sessionId, player.id()), "reason")
+        );
+        waitUntilAsserted(
+            () -> assertThat(player.event())
+                      .isEqualTo(
+                          EventResponse.newBuilder()
+                              .setCommandRejectedEvent(
+                                  CommandRejectedEventResponse.newBuilder()
+                                      .setCommandRequest(
+                                          CommandRequest.newBuilder()
+                                              .setSubmitReadinessCommand(
+                                                  SubmitReadinessCommandRequest.newBuilder()
+                                                      .setSessionId(sessionId.toString())
+                                                      .setPlayerId(player.id().toString())
+                                                      .build()
+                                              )
+                                              .build()
+                                      )
+                                      .setReason("reason")
+                                      .build()
+                              )
+                              .build()
+                      )
+        );
     }
 }

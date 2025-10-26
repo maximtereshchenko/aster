@@ -23,6 +23,21 @@ abstract class ProtobufConverter {
         };
     }
 
+    final CommandRequest commandRequest(AsterCommand asterCommand) {
+        var commandRequest = CommandRequest.newBuilder();
+        switch (asterCommand) {
+            case ConnectCommand connectCommand ->
+                commandRequest.setConnectCommand(connectCommandRequest(connectCommand));
+            case MarkTileCommand markTileCommand ->
+                commandRequest.setMarkTileCommand(markTileCommandRequest(markTileCommand));
+            case SubmitReadinessCommand submitReadinessCommand ->
+                commandRequest.setSubmitReadinessCommand(
+                    submitReadinessCommandRequest(submitReadinessCommand)
+                );
+        }
+        return commandRequest.build();
+    }
+
     final EventResponse eventResponse(AsterEvent asterEvent) {
         var eventResponse = EventResponse.newBuilder();
         switch (asterEvent) {
@@ -57,7 +72,15 @@ abstract class ProtobufConverter {
 
     abstract MarkTileCommand markTileCommand(MarkTileCommandRequest request);
 
-    //TODO map command
+    abstract ConnectCommandRequest connectCommandRequest(ConnectCommand connectCommand);
+
+    abstract MarkTileCommandRequest markTileCommandRequest(MarkTileCommand markTileCommand);
+
+    abstract SubmitReadinessCommandRequest submitReadinessCommandRequest(
+        SubmitReadinessCommand submitReadinessCommand
+    );
+
+    @Mapping(source = "asterCommand", target = "commandRequest")
     abstract CommandRejectedEventResponse commandRejectedEventResponse(CommandRejectedEvent event);
 
     @Mapping(target = "winnerId", ignore = true)
