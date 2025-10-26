@@ -5,36 +5,37 @@ import com.github.maximtereshchenko.aster.core.api.port.*;
 import org.graalvm.polyglot.Context;
 import org.graalvm.polyglot.HostAccess;
 import org.graalvm.polyglot.Source;
-import org.graalvm.polyglot.io.IOAccess;
+import org.graalvm.polyglot.Value;
 
 final class JavaScriptGuard implements Guard {
 
-    private final Context context;
+    private final Value module;
     private final JavaScriptConverter javaScriptConverter;
 
-    private JavaScriptGuard(Context context, JavaScriptConverter javaScriptConverter) {
-        this.context = context;
+    private JavaScriptGuard(Value module, JavaScriptConverter javaScriptConverter) {
+        this.module = module;
         this.javaScriptConverter = javaScriptConverter;
     }
 
     static Guard from(Source source, JavaScriptConverter javaScriptConverter) {
-        var context = Context.newBuilder()
-                          .allowHostAccess(
-                              HostAccess.newBuilder()
-                                  .allowPublicAccess(true)
-                                  .allowArrayAccess(true)
-                                  .build()
-                          )
-                          .allowIO(IOAccess.ALL)
-                          .build();
-        context.eval(source);
-        return new JavaScriptGuard(context, javaScriptConverter);
+        return new JavaScriptGuard(
+            Context.newBuilder()
+                .allowHostAccess(
+                    HostAccess.newBuilder()
+                        .allowPublicAccess(true)
+                        .allowArrayAccess(true)
+                        .build()
+                )
+                .option("js.esm-eval-returns-exports", "true")
+                .build()
+                .eval(source),
+            javaScriptConverter
+        );
     }
 
     @Override
     public Approval approval(AsterCommand asterCommand, SessionStateProjection state) {
-        var value = context.getBindings("js")
-                        .getMember("approval")
+        var value = module.getMember("default")
                         .execute(
                             javaScriptConverter.javaScriptCommand(asterCommand),
                             javaScriptConverter.javaScriptState(state)

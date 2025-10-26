@@ -1,4 +1,4 @@
-export declare module '/approval.js' {
+declare module 'http://localhost:8080/approval.js' {
   export type Command = {
     type: 'ConnectCommand' | 'MarkTileCommand' | 'SubmitReadinessCommand';
     sessionId: string;
@@ -28,13 +28,5 @@ export declare module '/approval.js' {
         reason: string;
       };
 
-  export type SessionState =
-    | { type: 'PENDING' }
-    | {
-        type: 'RUNNING';
-        opponentId: string;
-        state: State;
-      }
-    | { type: 'ENDED'; winnerId?: string };
   export default function approval(command: Command, state: State): Approval;
 }
