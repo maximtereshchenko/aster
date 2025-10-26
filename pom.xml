@@ -110,6 +110,9 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.3.0</version>
+                <configuration>
+                    <mainClass>com.github.maximtereshchenko.aster.application.Application</mainClass>
+                </configuration>
                 <executions>
                     <execution>
                         <id>generate-protoc-sources</id>

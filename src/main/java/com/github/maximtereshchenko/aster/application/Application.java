@@ -21,7 +21,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-final class Application {
+public final class Application {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Application.class);
 
